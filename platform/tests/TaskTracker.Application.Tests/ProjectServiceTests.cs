@@ -1,0 +1,131 @@
+using TaskTracker.Application.Projects;
+using TaskTracker.Domain.Projects;
+using Xunit;
+
+namespace TaskTracker.Application.Tests;
+
+public sealed class ProjectServiceTests
+{
+    [Fact]
+    public async Task ListMapsAllProjects()
+    {
+        var projects = new[] { CreateProject("Bridge"), CreateProject("Tunnel") };
+        var service = CreateService(projects);
+
+        var result = await service.ListAsync();
+
+        Assert.Equal(projects.Select(ToDto), result);
+    }
+
+    [Fact]
+    public async Task GetByIdReturnsProjectWhenItExists()
+    {
+        var project = CreateProject("Bridge", "Steel arch bridge");
+        var service = CreateService([project]);
+
+        var result = await service.GetByIdAsync(project.Id);
+
+        Assert.Equal(ToDto(project), result);
+    }
+
+    [Fact]
+    public async Task GetByIdReturnsNullWhenProjectDoesNotExist()
+    {
+        var service = CreateService();
+
+        Assert.Null(await service.GetByIdAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task CreateTrimsNameAndKeepsDescription()
+    {
+        var repository = new InMemoryProjectRepository([]);
+        var service = CreateService(repository);
+
+        var result = await service.CreateAsync(new CreateProjectModel
+        {
+            Name = "  Bridge  ",
+            Description = "  Steel arch bridge  "
+        });
+
+        Assert.NotEqual(Guid.Empty, result.Id);
+        Assert.Equal("Bridge", result.Name);
+        Assert.Equal("  Steel arch bridge  ", result.Description);
+        Assert.Equal(result, ToDto(Assert.Single(repository.Projects)));
+    }
+
+    [Fact]
+    public async Task UpdateReplacesValuesAndKeepsIdentity()
+    {
+        var project = CreateProject("Bridge", "Old description");
+        var service = CreateService([project]);
+
+        var result = await service.UpdateAsync(project.Id, new UpdateProjectModel { Name = " Tunnel " });
+
+        Assert.NotNull(result);
+        Assert.Equal("Tunnel", result.Name);
+        Assert.Null(result.Description);
+        Assert.Equal(project.Id, result.Id);
+    }
+
+    [Fact]
+    public async Task UpdateReturnsNullWhenProjectDoesNotExist()
+    {
+        var service = CreateService();
+
+        Assert.Null(await service.UpdateAsync(Guid.NewGuid(), new UpdateProjectModel { Name = "Bridge" }));
+    }
+
+    [Fact]
+    public async Task DeleteRemovesExistingProject()
+    {
+        var project = CreateProject("Bridge");
+        var repository = new InMemoryProjectRepository([project]);
+        var service = CreateService(repository);
+
+        Assert.True(await service.DeleteAsync(project.Id));
+        Assert.Empty(repository.Projects);
+    }
+
+    [Fact]
+    public async Task DeleteReturnsFalseWhenProjectDoesNotExist()
+    {
+        var service = CreateService();
+
+        Assert.False(await service.DeleteAsync(Guid.NewGuid()));
+    }
+
+    private static ProjectService CreateService(IEnumerable<Project>? projects = null) =>
+        CreateService(new InMemoryProjectRepository(projects ?? []));
+
+    private static ProjectService CreateService(InMemoryProjectRepository repository) =>
+        new(repository, new ProjectMapper());
+
+    private static Project CreateProject(string name, string? description = null) =>
+        new() { Name = name, Description = description };
+
+    private static ProjectDto ToDto(Project project) =>
+        new(project.Id, project.Name, project.Description);
+
+    private sealed class InMemoryProjectRepository(IEnumerable<Project> projects) : IProjectRepository
+    {
+        public List<Project> Projects { get; } = [.. projects];
+
+        public Task<Project?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Projects.SingleOrDefault(project => project.Id == id));
+
+        public Task<IReadOnlyList<Project>> ListAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<Project>>(Projects);
+
+        public Task AddAsync(Project project, CancellationToken cancellationToken = default)
+        {
+            Projects.Add(project);
+            return Task.CompletedTask;
+        }
+
+        public Task UpdateAsync(Project project, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Projects.RemoveAll(project => project.Id == id) > 0);
+    }
+}

@@ -1,6 +1,8 @@
 using TaskTracker.Api;
 using TaskTracker.Infrastructure;
+using TaskTracker.Application.Projects;
 using TaskTracker.Application.Users;
+using TaskTracker.Infrastructure.Projects;
 using TaskTracker.Infrastructure.Users;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +17,9 @@ builder.Services.AddS3Infrastructure(s3Options);
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddSingleton<UserMapper>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
+builder.Services.AddSingleton<ProjectMapper>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();
