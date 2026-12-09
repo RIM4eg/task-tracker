@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TaskTracker.Domain.Projects;
+using TaskTracker.Domain.Tasks;
 using TaskTracker.Domain.Users;
 
 namespace TaskTracker.Infrastructure;
@@ -8,6 +9,7 @@ public sealed class TaskTrackerDbContext(DbContextOptions<TaskTrackerDbContext> 
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectTask> Tasks => Set<ProjectTask>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

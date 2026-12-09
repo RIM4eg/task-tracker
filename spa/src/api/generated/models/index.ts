@@ -6,10 +6,14 @@
  */
 
 export * from './createProjectModel';
+export * from './createTaskModel';
 export * from './createUserModel';
 export * from './problemDetails';
 export * from './projectDto';
+export * from './projectTaskStatus';
+export * from './taskDto';
 export * from './updateProjectModel';
+export * from './updateTaskModel';
 export * from './userDto';
 export * from './validationProblemDetails';
 export * from './validationProblemDetailsErrors';

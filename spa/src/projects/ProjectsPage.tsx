@@ -7,6 +7,7 @@ import { useDeleteProject, useListProjects } from '../api/generated/tracker';
 import type { ProjectDto } from '../api/generated/models';
 import { errorMessage } from '../api/errors';
 import { ProjectDialog } from './ProjectDialog';
+import { ProjectTasks } from './ProjectTasks';
 import { ProjectUsers } from './ProjectUsers';
 
 type DialogState = { mode: 'create' } | { mode: 'edit'; project: ProjectDto } | null;
@@ -87,6 +88,7 @@ export function ProjectsPage() {
                 </Stack>
               </Stack>
               {deleteProject.isError && <Alert severity="error">{errorMessage(deleteProject.error)}</Alert>}
+              <ProjectTasks key={selected.id} projectId={selected.id} />
               <ProjectUsers projectId={selected.id} />
             </Stack>
           </Paper>
