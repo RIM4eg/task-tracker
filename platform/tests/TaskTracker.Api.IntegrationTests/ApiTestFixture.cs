@@ -1,6 +1,9 @@
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using TaskTracker.Application.Users;
+using TaskTracker.Domain.Users;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -23,6 +26,22 @@ public sealed class ApiTestFixture : IAsyncLifetime
     private WebApplicationFactory<Program>? _factory;
 
     public HttpClient Client { get; private set; } = null!;
+    public IServiceProvider Services => _factory!.Services;
+
+    public async Task<User> AddUserAsync(string displayName, string email)
+    {
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            DisplayName = displayName,
+            Email = email,
+            CreatedAtUtc = DateTimeOffset.UtcNow
+        };
+        await using var scope = _factory!.Services.CreateAsyncScope();
+        var repository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        await repository.AddAsync(user);
+        return user;
+    }
 
     public async Task InitializeAsync()
     {

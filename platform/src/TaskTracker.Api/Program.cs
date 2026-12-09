@@ -1,13 +1,20 @@
+using TaskTracker.Api;
 using TaskTracker.Infrastructure;
+using TaskTracker.Application.Users;
+using TaskTracker.Infrastructure.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();
 var databaseConnectionString = builder.Configuration.GetConnectionString("Database");
 var s3Options = builder.Configuration.GetSection("S3").Get<S3Options>() ?? throw new InvalidOperationException("S3 configuration is missing.");
 builder.Services.AddDatabaseInfrastructure(databaseConnectionString);
 builder.Services.AddS3Infrastructure(s3Options);
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddSingleton<UserMapper>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();
@@ -23,4 +30,5 @@ app.MapHealthChecks("/health/ready").ExcludeFromDescription();
 
 app.Run();
 
+/// <summary>Exposes the API entry point for integration testing.</summary>
 public partial class Program { }

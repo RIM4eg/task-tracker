@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace TaskTracker.Infrastructure;
@@ -12,6 +13,7 @@ public static class DatabaseInfrastructureServiceCollectionExtensions
         if (!string.IsNullOrWhiteSpace(connectionString))
         {
             services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
+            services.AddDbContext<TaskTrackerDbContext>(options => options.UseNpgsql(connectionString));
         }
 
         services.AddHostedService(_ => new DatabaseMigrationHostedService(connectionString));
