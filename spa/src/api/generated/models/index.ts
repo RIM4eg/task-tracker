@@ -5,6 +5,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './commentDto';
+export * from './createCommentModel';
 export * from './createProjectModel';
 export * from './createTaskModel';
 export * from './createUserModel';

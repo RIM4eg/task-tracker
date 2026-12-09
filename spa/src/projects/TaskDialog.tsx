@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import {
-  Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField,
+  Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, MenuItem, Stack, TextField,
 } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCreateTask, useDeleteTask, useUpdateTask } from '../api/generated/tracker';
 import { ProjectTaskStatus, type TaskDto, type UserDto } from '../api/generated/models';
 import { errorMessage } from '../api/errors';
+import { TaskComments } from './TaskComments';
 import { taskStatuses } from './taskStatus';
 
 interface TaskDialogProps {
@@ -99,6 +100,12 @@ export function TaskDialog({ projectId, members, task, onClose }: TaskDialogProp
               <MenuItem value="">Unassigned</MenuItem>
               {members.map(user => <MenuItem key={user.id} value={user.id}>{user.displayName}</MenuItem>)}
             </TextField>
+            {task && (
+              <>
+                <Divider />
+                <TaskComments taskId={task.id} members={members} />
+              </>
+            )}
           </Stack>
         </DialogContent>
         <DialogActions>

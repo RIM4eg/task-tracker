@@ -17,8 +17,6 @@ public partial class TaskMapper
 
     public partial TaskDto ToDto(ProjectTask task);
 
-    public partial TaskDto? ToDtoOrNull(ProjectTask? task);
-
     [UserMapping(Default = false)]
     private static string Trim(string value) => value.Trim();
 }

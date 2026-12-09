@@ -10,6 +10,4 @@ public partial class UserMapper
 
     public partial UserDto ToResponse(User user);
 
-    public partial UserDto? ToResponseOrNull(User? user);
-
 }

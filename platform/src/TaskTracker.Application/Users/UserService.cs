@@ -27,7 +27,7 @@ public sealed class UserService(IUserRepository repository, UserMapper mapper, P
     public async Task<UserDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var user = await repository.GetByIdAsync(id, cancellationToken);
-        return mapper.ToResponseOrNull(user);
+        return user is null ? null : mapper.ToResponse(user);
     }
 
     public async Task<IReadOnlyList<UserDto>> ListAsync(CancellationToken cancellationToken = default)

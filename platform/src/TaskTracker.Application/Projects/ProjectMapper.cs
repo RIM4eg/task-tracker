@@ -17,9 +17,6 @@ public partial class ProjectMapper
     [MapperIgnoreSource(nameof(Project.Users))]
     public partial ProjectDto ToDto(Project project);
 
-    [MapperIgnoreSource(nameof(Project.Users))]
-    public partial ProjectDto? ToDtoOrNull(Project? project);
-
     [UserMapping(Default = false)]
     private static string Trim(string value) => value.Trim();
 }
