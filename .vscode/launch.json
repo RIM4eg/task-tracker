@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend (.NET)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Build backend",
+      "program": "${workspaceFolder}/platform/src/TaskTracker.Api/bin/Debug/net10.0/TaskTracker.Api.dll",
+      "cwd": "${workspaceFolder}/platform/src/TaskTracker.Api",
+      "launchSettingsProfile": "TaskTracker.Api"
+    },
+    {
+      "name": "Frontend (Vite)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/spa/node_modules/vite/bin/vite.js",
+      "cwd": "${workspaceFolder}/spa",
+      "args": [
+        "--host",
+        "localhost",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Backend + Frontend",
+      "configurations": [
+        "Backend (.NET)",
+        "Frontend (Vite)"
+      ],
+      "stopAll": true
+    }
+  ]
+}
