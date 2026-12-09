@@ -19,7 +19,7 @@ public sealed class ProjectService(
     public async Task<ProjectDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var project = await repository.GetByIdAsync(id, cancellationToken);
-        return mapper.ToDtoOrNull(project);
+        return project is null ? null : mapper.ToDto(project);
     }
 
     public async Task<ProjectDto> CreateAsync(CreateProjectModel model, CancellationToken cancellationToken = default)

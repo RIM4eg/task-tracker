@@ -24,6 +24,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CommentDto,
+  CreateCommentModel,
   CreateProjectModel,
   CreateTaskModel,
   CreateUserModel,
@@ -189,6 +191,370 @@ export function useGetLiveness<TData = Awaited<ReturnType<typeof getLiveness>>, 
 
 
 
+
+export const getListTaskCommentsUrl = (taskId: string,) => {
+
+
+
+
+  return `/api/tasks/${taskId}/comments`
+}
+
+/**
+ * Returns the task's comments, oldest first.
+ * @summary Lists comments on a task.
+ */
+export const listTaskComments = async (taskId: string, options?: Parameters<typeof request>[1]): Promise<CommentDto[]> => {
+
+  return request<CommentDto[]>(getListTaskCommentsUrl(taskId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTaskCommentsQueryKey = (taskId: string,) => {
+    return [
+    `/api/tasks/${taskId}/comments`
+    ] as const;
+    }
+
+
+export const getListTaskCommentsQueryOptions = <TData = Awaited<ReturnType<typeof listTaskComments>>, TError = ProblemDetails>(taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskComments>>, TError, TData>>, request?: SecondParameter<typeof request>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTaskCommentsQueryKey(taskId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTaskComments>>> = ({ signal }) => listTaskComments(taskId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: taskId !== null && taskId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTaskComments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListTaskCommentsQueryResult = NonNullable<Awaited<ReturnType<typeof listTaskComments>>>
+export type ListTaskCommentsQueryError = ProblemDetails
+
+
+/**
+ * Returns the task's comments, oldest first.
+ * @summary Lists comments on a task.
+ */
+export function useListTaskComments<TData = Awaited<ReturnType<typeof listTaskComments>>, TError = ProblemDetails>(
+ taskId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskComments>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTaskComments>>,
+          TError,
+          Awaited<ReturnType<typeof listTaskComments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the task's comments, oldest first.
+ * @summary Lists comments on a task.
+ */
+export function useListTaskComments<TData = Awaited<ReturnType<typeof listTaskComments>>, TError = ProblemDetails>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskComments>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTaskComments>>,
+          TError,
+          Awaited<ReturnType<typeof listTaskComments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the task's comments, oldest first.
+ * @summary Lists comments on a task.
+ */
+export function useListTaskComments<TData = Awaited<ReturnType<typeof listTaskComments>>, TError = ProblemDetails>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskComments>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the task's comments, oldest first.
+ * @summary Lists comments on a task.
+ */
+export function useListTaskComments<TData = Awaited<ReturnType<typeof listTaskComments>>, TError = ProblemDetails>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskComments>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListTaskCommentsQueryOptions(taskId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAddTaskCommentUrl = (taskId: string,) => {
+
+
+
+
+  return `/api/tasks/${taskId}/comments`
+}
+
+/**
+ * Returns the created comment and its URL in the `Location` header.
+ * @summary Adds a comment to a task.
+ */
+export const addTaskComment = async (taskId: string,
+    createCommentModel: CreateCommentModel, options?: Parameters<typeof request>[1]): Promise<CommentDto> => {
+
+  return request<CommentDto>(getAddTaskCommentUrl(taskId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createCommentModel)
+  }
+);}
+
+
+
+
+
+export const getAddTaskCommentMutationKey = () => ['addTaskComment'] as const;
+
+export const getAddTaskCommentMutationOptions = <TError = ValidationProblemDetails | ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTaskComment>>, TError,AddTaskCommentMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+): UseMutationOptions<Awaited<ReturnType<typeof addTaskComment>>, TError,AddTaskCommentMutationVariables, TContext> => {
+
+const mutationKey = getAddTaskCommentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addTaskComment>>, AddTaskCommentMutationVariables> = (props) => {
+          const {taskId,data} = props ?? {};
+
+          return  addTaskComment(taskId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddTaskCommentMutationResult = NonNullable<Awaited<ReturnType<typeof addTaskComment>>>
+    export type AddTaskCommentMutationBody = CreateCommentModel
+    export type AddTaskCommentMutationError = ValidationProblemDetails | ProblemDetails
+    export type AddTaskCommentMutationVariables = {taskId: string;data: CreateCommentModel}
+
+    /**
+ * Returns the created comment and its URL in the `Location` header.
+ * @summary Adds a comment to a task.
+ */
+export const useAddTaskComment = <TError = ValidationProblemDetails | ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTaskComment>>, TError,AddTaskCommentMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addTaskComment>>,
+        TError,
+        AddTaskCommentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddTaskCommentMutationOptions(options), queryClient);
+    }
+
+export const getGetCommentByIdUrl = (id: string,) => {
+
+
+
+
+  return `/api/comments/${id}`
+}
+
+/**
+ * @summary Gets a comment by ID.
+ */
+export const getCommentById = async (id: string, options?: Parameters<typeof request>[1]): Promise<CommentDto> => {
+
+  return request<CommentDto>(getGetCommentByIdUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommentByIdQueryKey = (id: string,) => {
+    return [
+    `/api/comments/${id}`
+    ] as const;
+    }
+
+
+export const getGetCommentByIdQueryOptions = <TData = Awaited<ReturnType<typeof getCommentById>>, TError = ProblemDetails>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommentById>>, TError, TData>>, request?: SecondParameter<typeof request>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommentByIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommentById>>> = ({ signal }) => getCommentById(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommentById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCommentByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getCommentById>>>
+export type GetCommentByIdQueryError = ProblemDetails
+
+
+/** @summary Gets a comment by ID. */
+export function useGetCommentById<TData = Awaited<ReturnType<typeof getCommentById>>, TError = ProblemDetails>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommentById>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommentById>>,
+          TError,
+          Awaited<ReturnType<typeof getCommentById>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Gets a comment by ID. */
+export function useGetCommentById<TData = Awaited<ReturnType<typeof getCommentById>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommentById>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommentById>>,
+          TError,
+          Awaited<ReturnType<typeof getCommentById>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Gets a comment by ID. */
+export function useGetCommentById<TData = Awaited<ReturnType<typeof getCommentById>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommentById>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Gets a comment by ID. */
+export function useGetCommentById<TData = Awaited<ReturnType<typeof getCommentById>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommentById>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCommentByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteCommentUrl = (id: string,) => {
+
+
+
+
+  return `/api/comments/${id}`
+}
+
+/**
+ * @summary Deletes a comment.
+ */
+export const deleteComment = async (id: string, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getDeleteCommentUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCommentMutationKey = () => ['deleteComment'] as const;
+
+export const getDeleteCommentMutationOptions = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteComment>>, TError,DeleteCommentMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteComment>>, TError,DeleteCommentMutationVariables, TContext> => {
+
+const mutationKey = getDeleteCommentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteComment>>, DeleteCommentMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteComment(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCommentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteComment>>>
+
+    export type DeleteCommentMutationError = ProblemDetails
+    export type DeleteCommentMutationVariables = {id: string}
+
+    /** @summary Deletes a comment. */
+export const useDeleteComment = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteComment>>, TError,DeleteCommentMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteComment>>,
+        TError,
+        DeleteCommentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCommentMutationOptions(options), queryClient);
+    }
 
 export const getListProjectsUrl = () => {
 

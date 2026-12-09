@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using TaskTracker.Api;
+using TaskTracker.Application.Comments;
 using TaskTracker.Infrastructure;
+using TaskTracker.Infrastructure.Comments;
 using TaskTracker.Application.Projects;
 using TaskTracker.Application.Tasks;
 using TaskTracker.Application.Users;
@@ -29,6 +31,9 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 builder.Services.AddSingleton<TaskMapper>();
 builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<ICommentRepository, CommentRepository>();
+builder.Services.AddSingleton<CommentMapper>();
+builder.Services.AddScoped<ICommentService, CommentService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();

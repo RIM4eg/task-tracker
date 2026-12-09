@@ -24,7 +24,7 @@ public sealed class TaskService(
     public async Task<TaskDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var task = await repository.GetByIdAsync(id, cancellationToken);
-        return mapper.ToDtoOrNull(task);
+        return task is null ? null : mapper.ToDto(task);
     }
 
     public async Task<TaskDto> CreateAsync(

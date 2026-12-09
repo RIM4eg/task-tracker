@@ -3,9 +3,11 @@ using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using TaskTracker.Application.Comments;
 using TaskTracker.Application.Projects;
 using TaskTracker.Application.Tasks;
 using TaskTracker.Application.Users;
+using TaskTracker.Domain.Comments;
 using TaskTracker.Domain.Projects;
 using TaskTracker.Domain.Tasks;
 using TaskTracker.Domain.Users;
@@ -115,6 +117,28 @@ public sealed class ApiTestFixture : IAsyncLifetime
     public Task<IReadOnlyList<Guid>> GetTaskIdsAsync(Guid projectId) =>
         QueryIdsAsync("SELECT id FROM tasks WHERE project_id = $1 ORDER BY id", projectId);
 
+    public async Task<Comment> AddCommentAsync(Guid taskId, Guid authorId, string body, Guid? id = null)
+    {
+        var comment = new Comment { Id = id ?? Guid.CreateVersion7(), TaskId = taskId, AuthorId = authorId, Body = body };
+        await using var scope = _factory!.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ICommentRepository>().AddAsync(comment);
+        return comment;
+    }
+
+    public async Task<CommentRow?> GetCommentRowAsync(Guid commentId)
+    {
+        var dataSource = _factory!.Services.GetRequiredService<NpgsqlDataSource>();
+        await using var command = dataSource.CreateCommand("SELECT task_id, author_id, body FROM comments WHERE id = $1");
+        command.Parameters.Add(new NpgsqlParameter { Value = commentId });
+        await using var reader = await command.ExecuteReaderAsync();
+        return await reader.ReadAsync()
+            ? new CommentRow(reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2))
+            : null;
+    }
+
+    public Task<IReadOnlyList<Guid>> GetCommentIdsAsync(Guid taskId) =>
+        QueryIdsAsync("SELECT id FROM comments WHERE task_id = $1 ORDER BY id", taskId);
+
     public Task<IReadOnlyList<Guid>> GetMembershipUserIdsAsync(Guid projectId) =>
         QueryIdsAsync("SELECT user_id FROM project_members WHERE project_id = $1 ORDER BY user_id", projectId);
 
@@ -189,3 +213,5 @@ public sealed record TaskRow(
     string Status,
     Guid? AssigneeId,
     DateOnly? Deadline);
+
+public sealed record CommentRow(Guid TaskId, Guid AuthorId, string Body);
