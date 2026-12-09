@@ -1,8 +1,9 @@
 using TaskTracker.Application.Exceptions;
+using TaskTracker.Application.Projects;
 
 namespace TaskTracker.Application.Users;
 
-public sealed class UserService(IUserRepository repository, UserMapper mapper) : IUserService
+public sealed class UserService(IUserRepository repository, UserMapper mapper, ProjectMapper projectMapper) : IUserService
 {
     public async Task<UserDto> CreateAsync(CreateUserModel createUserModel, CancellationToken cancellationToken = default)
     {
@@ -33,5 +34,16 @@ public sealed class UserService(IUserRepository repository, UserMapper mapper) :
     {
         var users = await repository.ListAsync(cancellationToken);
         return [.. users.Select(mapper.ToResponse)];
+    }
+
+    public async Task<IReadOnlyList<ProjectDto>> ListProjectsAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        if (await repository.GetByIdAsync(userId, cancellationToken) is null)
+        {
+            throw new NotFoundException($"User '{userId}' was not found.");
+        }
+
+        var projects = await repository.ListProjectsAsync(userId, cancellationToken);
+        return [.. projects.Select(projectMapper.ToDto)];
     }
 }

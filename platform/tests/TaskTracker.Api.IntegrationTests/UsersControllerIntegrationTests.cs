@@ -1,3 +1,4 @@
+using TaskTracker.Application.Projects;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -85,6 +86,8 @@ public sealed class UsersControllerIntegrationTests(ApiTestFixture fixture)
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        using var problem = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+        Assert.Equal("Conflict", problem.RootElement.GetProperty("title").GetString());
     }
 
     [Fact]
@@ -112,5 +115,28 @@ public sealed class UsersControllerIntegrationTests(ApiTestFixture fixture)
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ListUserProjectsReturnsProjectsTheUserWorksIn()
+    {
+        var user = await fixture.AddUserAsync("Member", $"member-{Guid.NewGuid():N}@example.com");
+        var project = await fixture.AddProjectAsync("Bridge");
+        await fixture.AddProjectAsync("Not joined");
+        await fixture.AddMemberAsync(project.Id, user.Id);
+        Assert.Equal([project.Id], await fixture.GetMembershipProjectIdsAsync(user.Id));
+
+        var projects = await fixture.Client.GetFromJsonAsync<ProjectDto[]>($"/api/users/{user.Id}/projects");
+
+        Assert.Equal(project.Id, Assert.Single(projects!).Id);
+    }
+
+    [Fact]
+    public async Task ListProjectsOfUnknownUserReturnsNotFound()
+    {
+        using var response = await fixture.Client.GetAsync($"/api/users/{Guid.NewGuid()}/projects");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 }

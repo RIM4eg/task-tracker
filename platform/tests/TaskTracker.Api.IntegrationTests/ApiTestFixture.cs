@@ -2,6 +2,7 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using TaskTracker.Application.Projects;
 using TaskTracker.Application.Users;
 using TaskTracker.Domain.Projects;
@@ -52,6 +53,41 @@ public sealed class ApiTestFixture : IAsyncLifetime
         var repository = scope.ServiceProvider.GetRequiredService<IProjectRepository>();
         await repository.AddAsync(project);
         return project;
+    }
+
+    public async Task AddMemberAsync(Guid projectId, Guid userId)
+    {
+        await using var scope = _factory!.Services.CreateAsyncScope();
+        var projects = scope.ServiceProvider.GetRequiredService<IProjectRepository>();
+        var project = await projects.GetWithUsersAsync(projectId) ?? throw new InvalidOperationException("Unknown project.");
+        if (project.Users.All(user => user.Id != userId))
+        {
+            var user = await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByIdAsync(userId)
+                ?? throw new InvalidOperationException("Unknown user.");
+            project.Users.Add(user);
+            await projects.SaveChangesAsync();
+        }
+    }
+
+    public Task<IReadOnlyList<Guid>> GetMembershipUserIdsAsync(Guid projectId) =>
+        QueryIdsAsync("SELECT user_id FROM project_members WHERE project_id = $1 ORDER BY user_id", projectId);
+
+    public Task<IReadOnlyList<Guid>> GetMembershipProjectIdsAsync(Guid userId) =>
+        QueryIdsAsync("SELECT project_id FROM project_members WHERE user_id = $1 ORDER BY project_id", userId);
+
+    private async Task<IReadOnlyList<Guid>> QueryIdsAsync(string sql, Guid id)
+    {
+        var dataSource = _factory!.Services.GetRequiredService<NpgsqlDataSource>();
+        await using var command = dataSource.CreateCommand(sql);
+        command.Parameters.Add(new NpgsqlParameter { Value = id });
+        await using var reader = await command.ExecuteReaderAsync();
+        var ids = new List<Guid>();
+        while (await reader.ReadAsync())
+        {
+            ids.Add(reader.GetGuid(0));
+        }
+
+        return ids;
     }
 
     public async Task InitializeAsync()

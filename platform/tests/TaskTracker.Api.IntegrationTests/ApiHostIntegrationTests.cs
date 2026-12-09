@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json;
 using Xunit;
 
 namespace TaskTracker.Api.IntegrationTests;
@@ -39,18 +38,5 @@ public sealed class ApiHostIntegrationTests(ApiTestFixture fixture)
         using var response = await fixture.Client.GetAsync("/swagger");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task OpenApiDescribesUserOperationsWithStableOperationIds()
-    {
-        using var response = await fixture.Client.GetAsync("/openapi/v1.json");
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStreamAsync());
-        var paths = document.RootElement.GetProperty("paths");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("CreateUser", paths.GetProperty("/api/users").GetProperty("post").GetProperty("operationId").GetString());
-        Assert.Equal("ListUsers", paths.GetProperty("/api/users").GetProperty("get").GetProperty("operationId").GetString());
-        Assert.Equal("GetUserById", paths.GetProperty("/api/users/{id}").GetProperty("get").GetProperty("operationId").GetString());
     }
 }

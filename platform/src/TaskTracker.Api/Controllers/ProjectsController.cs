@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskTracker.Application.Projects;
+using TaskTracker.Application.Users;
 
 namespace TaskTracker.Api.Controllers;
 
-/// <summary>Provides project list, details, and management endpoints.</summary>
+/// <summary>Provides project list, details, management, and membership endpoints.</summary>
 /// <param name="projectService">Application service used to read and change projects.</param>
 [ApiController]
 [Route("api/projects")]
@@ -74,5 +75,49 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     {
         var deleted = await projectService.DeleteAsync(id, cancellationToken);
         return deleted ? NoContent() : NotFound();
+    }
+
+    /// <summary>Lists users in a project.</summary>
+    /// <remarks>Returns the users who work in the project, ordered by display name.</remarks>
+    /// <param name="id">Project identifier.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    [HttpGet("{id:guid}/users", Name = "ListProjectUsers")]
+    [ProducesResponseType(typeof(IReadOnlyList<UserDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<ActionResult<IReadOnlyList<UserDto>>> ListUsers(Guid id, CancellationToken cancellationToken)
+    {
+        var users = await projectService.ListUsersAsync(id, cancellationToken);
+        return Ok(users);
+    }
+
+    /// <summary>Adds a user to a project.</summary>
+    /// <remarks>Adding a user who is already a member succeeds without changes.</remarks>
+    /// <param name="id">Project identifier.</param>
+    /// <param name="userId">Identifier of the user to add.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <response code="204">The user works in the project.</response>
+    /// <response code="404">The project or the user does not exist.</response>
+    [HttpPut("{id:guid}/users/{userId:guid}", Name = "AddProjectUser")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<IActionResult> AddUser(Guid id, Guid userId, CancellationToken cancellationToken)
+    {
+        await projectService.AddUserAsync(id, userId, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Removes a user from a project.</summary>
+    /// <param name="id">Project identifier.</param>
+    /// <param name="userId">Identifier of the user to remove.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <response code="204">The user was removed from the project.</response>
+    /// <response code="404">The project does not exist or the user is not its member.</response>
+    [HttpDelete("{id:guid}/users/{userId:guid}", Name = "RemoveProjectUser")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<IActionResult> RemoveUser(Guid id, Guid userId, CancellationToken cancellationToken)
+    {
+        await projectService.RemoveUserAsync(id, userId, cancellationToken);
+        return NoContent();
     }
 }

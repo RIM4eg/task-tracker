@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TaskTracker.Application.Exceptions;
 using TaskTracker.Application.Users;
+using TaskTracker.Domain.Projects;
 using TaskTracker.Domain.Users;
 
 namespace TaskTracker.Infrastructure.Users;
@@ -35,4 +36,12 @@ public sealed class UserRepository(TaskTrackerDbContext dbContext) : IUserReposi
             throw new ConflictException($"A user with email '{user.Email}' already exists.", exception);
         }
     }
+
+    public async Task<IReadOnlyList<Project>> ListProjectsAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        await dbContext.Projects
+            .AsNoTracking()
+            .Where(project => project.Users.Any(user => user.Id == userId))
+            .OrderBy(project => project.Name)
+            .ThenBy(project => project.Id)
+            .ToListAsync(cancellationToken);
 }

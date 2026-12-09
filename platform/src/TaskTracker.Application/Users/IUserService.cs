@@ -1,3 +1,5 @@
+using TaskTracker.Application.Projects;
+
 namespace TaskTracker.Application.Users;
 
 public interface IUserService
@@ -7,4 +9,6 @@ public interface IUserService
     Task<UserDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<UserDto>> ListAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ProjectDto>> ListProjectsAsync(Guid userId, CancellationToken cancellationToken = default);
 }

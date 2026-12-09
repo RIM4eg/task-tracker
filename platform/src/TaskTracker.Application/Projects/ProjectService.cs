@@ -1,6 +1,14 @@
+using TaskTracker.Application.Exceptions;
+using TaskTracker.Application.Users;
+using TaskTracker.Domain.Projects;
+
 namespace TaskTracker.Application.Projects;
 
-public sealed class ProjectService(IProjectRepository repository, ProjectMapper mapper) : IProjectService
+public sealed class ProjectService(
+    IProjectRepository repository,
+    IUserRepository userRepository,
+    ProjectMapper mapper,
+    UserMapper userMapper) : IProjectService
 {
     public async Task<IReadOnlyList<ProjectDto>> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -35,10 +43,43 @@ public sealed class ProjectService(IProjectRepository repository, ProjectMapper 
 
         mapper.Update(model, project);
 
-        await repository.UpdateAsync(project, cancellationToken);
+        await repository.SaveChangesAsync(cancellationToken);
         return mapper.ToDto(project);
     }
 
     public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
         repository.DeleteAsync(id, cancellationToken);
+
+    public async Task<IReadOnlyList<UserDto>> ListUsersAsync(Guid projectId, CancellationToken cancellationToken = default)
+    {
+        var project = await GetWithUsersAsync(projectId, cancellationToken);
+        return [.. project.Users.Select(userMapper.ToResponse)];
+    }
+
+    public async Task AddUserAsync(Guid projectId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        var project = await GetWithUsersAsync(projectId, cancellationToken);
+        if (project.Users.Any(user => user.Id == userId))
+        {
+            return;
+        }
+
+        var user = await userRepository.GetByIdAsync(userId, cancellationToken)
+            ?? throw new NotFoundException($"User '{userId}' was not found.");
+        project.Users.Add(user);
+        await repository.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task RemoveUserAsync(Guid projectId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        var project = await GetWithUsersAsync(projectId, cancellationToken);
+        var user = project.Users.SingleOrDefault(user => user.Id == userId)
+            ?? throw new NotFoundException($"User '{userId}' is not a member of project '{projectId}'.");
+        project.Users.Remove(user);
+        await repository.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<Project> GetWithUsersAsync(Guid projectId, CancellationToken cancellationToken) =>
+        await repository.GetWithUsersAsync(projectId, cancellationToken)
+            ?? throw new NotFoundException($"Project '{projectId}' was not found.");
 }

@@ -33,4 +33,22 @@ public sealed class UserRepositoryIntegrationTests(ApiTestFixture fixture)
             fixture.AddUserAsync("Second", $"duplicate-{suffix}@example.com"));
         Assert.IsType<DbUpdateException>(exception.InnerException);
     }
+
+    [Fact]
+    public async Task RepositoryListsUserProjectsOrderedByName()
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+        var user = await fixture.AddUserAsync("Member", $"projects-{suffix}@example.com");
+        var tunnel = await fixture.AddProjectAsync("Tunnel " + suffix);
+        var bridge = await fixture.AddProjectAsync("Bridge " + suffix);
+        await fixture.AddProjectAsync("Other " + suffix);
+        await fixture.AddMemberAsync(tunnel.Id, user.Id);
+        await fixture.AddMemberAsync(bridge.Id, user.Id);
+        Assert.Equal(new[] { tunnel.Id, bridge.Id }.Order(), await fixture.GetMembershipProjectIdsAsync(user.Id));
+
+        await using var scope = fixture.Services.CreateAsyncScope();
+        var projects = await scope.ServiceProvider.GetRequiredService<IUserRepository>().ListProjectsAsync(user.Id);
+
+        Assert.Equal([bridge.Id, tunnel.Id], projects.Select(project => project.Id));
+    }
 }

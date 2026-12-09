@@ -1,5 +1,8 @@
+using TaskTracker.Application.Exceptions;
 using TaskTracker.Application.Projects;
+using TaskTracker.Application.Users;
 using TaskTracker.Domain.Projects;
+using TaskTracker.Domain.Users;
 using Xunit;
 
 namespace TaskTracker.Application.Tests;
@@ -95,11 +98,83 @@ public sealed class ProjectServiceTests
         Assert.False(await service.DeleteAsync(Guid.NewGuid()));
     }
 
+    [Fact]
+    public async Task AddUserAddsUserToProjectAndListUsersReturnsIt()
+    {
+        var project = CreateProject("Bridge");
+        var user = CreateUser("Ada Lovelace");
+        var repository = new InMemoryProjectRepository([project], [user]);
+        var service = CreateService(repository);
+
+        await service.AddUserAsync(project.Id, user.Id);
+        await service.AddUserAsync(project.Id, user.Id);
+        var users = await service.ListUsersAsync(project.Id);
+
+        Assert.Same(user, Assert.Single(project.Users));
+        Assert.Equal([new UserDto(user.Id, user.DisplayName, user.Email, user.CreatedAtUtc)], users);
+        Assert.Equal(1, repository.SaveCount);
+    }
+
+    [Fact]
+    public async Task AddUserThrowsWhenUserDoesNotExist()
+    {
+        var project = CreateProject("Bridge");
+
+        var exception = await Assert.ThrowsAsync<NotFoundException>(
+            () => CreateService([project]).AddUserAsync(project.Id, Guid.NewGuid()));
+
+        Assert.StartsWith("User", exception.Message);
+        Assert.Empty(project.Users);
+    }
+
+    [Fact]
+    public async Task MembershipOperationsThrowWhenProjectDoesNotExist()
+    {
+        var user = CreateUser("Ada Lovelace");
+        var service = CreateService(new InMemoryProjectRepository([], [user]));
+        var projectId = Guid.NewGuid();
+
+        await Assert.ThrowsAsync<NotFoundException>(() => service.ListUsersAsync(projectId));
+        await Assert.ThrowsAsync<NotFoundException>(() => service.AddUserAsync(projectId, user.Id));
+        await Assert.ThrowsAsync<NotFoundException>(() => service.RemoveUserAsync(projectId, user.Id));
+    }
+
+    [Fact]
+    public async Task RemoveUserRemovesUserFromProject()
+    {
+        var project = CreateProject("Bridge");
+        var user = CreateUser("Ada Lovelace");
+        project.Users.Add(user);
+        var repository = new InMemoryProjectRepository([project], [user]);
+
+        await CreateService(repository).RemoveUserAsync(project.Id, user.Id);
+
+        Assert.Empty(project.Users);
+        Assert.Equal(1, repository.SaveCount);
+    }
+
+    [Fact]
+    public async Task RemoveUserThrowsWhenUserIsNotMember()
+    {
+        var project = CreateProject("Bridge");
+
+        await Assert.ThrowsAsync<NotFoundException>(
+            () => CreateService([project]).RemoveUserAsync(project.Id, Guid.NewGuid()));
+    }
+
     private static ProjectService CreateService(IEnumerable<Project>? projects = null) =>
         CreateService(new InMemoryProjectRepository(projects ?? []));
 
     private static ProjectService CreateService(InMemoryProjectRepository repository) =>
-        new(repository, new ProjectMapper());
+        new(repository, new UserLookup(repository.Users), new ProjectMapper(), new UserMapper());
+
+    private static User CreateUser(string displayName) => new()
+    {
+        Id = Guid.NewGuid(),
+        DisplayName = displayName,
+        Email = $"{Guid.NewGuid():N}@example.com",
+        CreatedAtUtc = DateTimeOffset.UnixEpoch
+    };
 
     private static Project CreateProject(string name, string? description = null) =>
         new() { Name = name, Description = description };
@@ -107,12 +182,18 @@ public sealed class ProjectServiceTests
     private static ProjectDto ToDto(Project project) =>
         new(project.Id, project.Name, project.Description);
 
-    private sealed class InMemoryProjectRepository(IEnumerable<Project> projects) : IProjectRepository
+    private sealed class InMemoryProjectRepository(IEnumerable<Project> projects, IEnumerable<User>? users = null)
+        : IProjectRepository
     {
         public List<Project> Projects { get; } = [.. projects];
+        public List<User> Users { get; } = [.. users ?? []];
+        public int SaveCount { get; private set; }
 
         public Task<Project?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Projects.SingleOrDefault(project => project.Id == id));
+
+        public Task<Project?> GetWithUsersAsync(Guid id, CancellationToken cancellationToken = default) =>
+            GetByIdAsync(id, cancellationToken);
 
         public Task<IReadOnlyList<Project>> ListAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Project>>(Projects);
@@ -123,9 +204,24 @@ public sealed class ProjectServiceTests
             return Task.CompletedTask;
         }
 
-        public Task UpdateAsync(Project project, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            SaveCount++;
+            return Task.CompletedTask;
+        }
 
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Projects.RemoveAll(project => project.Id == id) > 0);
+    }
+
+    private sealed class UserLookup(IReadOnlyList<User> users) : IUserRepository
+    {
+        public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+            Task.FromResult(users.SingleOrDefault(user => user.Id == id));
+
+        public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task AddAsync(User user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<Project>> ListProjectsAsync(Guid userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 }
