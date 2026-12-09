@@ -3,4 +3,12 @@
     <ProjectReference Include="../TaskTracker.Application/TaskTracker.Application.csproj" />
     <ProjectReference Include="../TaskTracker.Domain/TaskTracker.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" Version="4.1.4.1" />
+    <PackageReference Include="Evolve" Version="3.2.0" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.16" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <EmbeddedResource Include="Database/Migrations/*.sql" />
+  </ItemGroup>
 </Project>
