@@ -6,6 +6,8 @@
     <Project Path="src/TaskTracker.Infrastructure/TaskTracker.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/TaskTracker.Domain.Tests/TaskTracker.Domain.Tests.csproj" />
+    <Project Path="tests/TaskTracker.Application.Tests/TaskTracker.Application.Tests.csproj" />
     <Project Path="tests/TaskTracker.Infrastructure.Tests/TaskTracker.Infrastructure.Tests.csproj" />
     <Project Path="tests/TaskTracker.Api.IntegrationTests/TaskTracker.Api.IntegrationTests.csproj" />
   </Folder>
