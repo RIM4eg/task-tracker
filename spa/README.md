@@ -7,7 +7,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. The SPA sends same-origin `/api/` requests and Vite forwards them to the backend on `localhost:5000`. Start the backend using the instructions in the root README. The SPA covers the endpoints the backend implements: projects (list, create, edit, delete), the users in each project (add, remove), and users (list, create, and the projects each one works in).
+Open the localhost URL printed by Vite. The SPA sends same-origin `/api/` requests and Vite forwards them to the backend on `localhost:5000`. Start the backend using the instructions in the root README. The SPA covers the endpoints the backend implements: projects (list, create, edit, delete), each project's task board (create, edit, delete, assign, change status), the users in each project (add, remove), and users (list, create, and the projects each one works in).
 
 `npm run generate` regenerates the typed client, TanStack Query hooks, and schemas from `openapi.json`, a copy of the backend's OpenAPI document. After changing the API, refresh the copy from the running backend and regenerate:
 

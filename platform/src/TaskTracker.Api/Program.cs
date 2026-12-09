@@ -1,12 +1,18 @@
+using System.Text.Json.Serialization;
 using TaskTracker.Api;
 using TaskTracker.Infrastructure;
 using TaskTracker.Application.Projects;
+using TaskTracker.Application.Tasks;
 using TaskTracker.Application.Users;
 using TaskTracker.Infrastructure.Projects;
+using TaskTracker.Infrastructure.Tasks;
 using TaskTracker.Infrastructure.Users;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+// The OpenAPI document reads these options, so enums are described as the strings the controllers send.
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -20,6 +26,9 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddSingleton<ProjectMapper>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+builder.Services.AddSingleton<TaskMapper>();
+builder.Services.AddScoped<ITaskService, TaskService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();

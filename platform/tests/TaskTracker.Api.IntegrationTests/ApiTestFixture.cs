@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using TaskTracker.Application.Projects;
+using TaskTracker.Application.Tasks;
 using TaskTracker.Application.Users;
 using TaskTracker.Domain.Projects;
+using TaskTracker.Domain.Tasks;
 using TaskTracker.Domain.Users;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -68,6 +70,50 @@ public sealed class ApiTestFixture : IAsyncLifetime
             await projects.SaveChangesAsync();
         }
     }
+
+    public async Task<ProjectTask> AddTaskAsync(
+        Guid projectId,
+        string title,
+        Guid? assigneeId = null,
+        DateOnly? deadline = null,
+        ProjectTaskStatus status = ProjectTaskStatus.Todo)
+    {
+        var task = new ProjectTask
+        {
+            ProjectId = projectId,
+            Title = title,
+            AssigneeId = assigneeId,
+            Deadline = deadline,
+            Status = status
+        };
+        await using var scope = _factory!.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ITaskRepository>().AddAsync(task);
+        return task;
+    }
+
+    public async Task<TaskRow?> GetTaskRowAsync(Guid taskId)
+    {
+        var dataSource = _factory!.Services.GetRequiredService<NpgsqlDataSource>();
+        await using var command = dataSource.CreateCommand(
+            "SELECT project_id, title, description, status, assignee_id, deadline FROM tasks WHERE id = $1");
+        command.Parameters.Add(new NpgsqlParameter { Value = taskId });
+        await using var reader = await command.ExecuteReaderAsync();
+        if (!await reader.ReadAsync())
+        {
+            return null;
+        }
+
+        return new TaskRow(
+            reader.GetGuid(0),
+            reader.GetString(1),
+            reader.IsDBNull(2) ? null : reader.GetString(2),
+            reader.GetString(3),
+            reader.IsDBNull(4) ? null : reader.GetGuid(4),
+            reader.IsDBNull(5) ? null : reader.GetFieldValue<DateOnly>(5));
+    }
+
+    public Task<IReadOnlyList<Guid>> GetTaskIdsAsync(Guid projectId) =>
+        QueryIdsAsync("SELECT id FROM tasks WHERE project_id = $1 ORDER BY id", projectId);
 
     public Task<IReadOnlyList<Guid>> GetMembershipUserIdsAsync(Guid projectId) =>
         QueryIdsAsync("SELECT user_id FROM project_members WHERE project_id = $1 ORDER BY user_id", projectId);
@@ -135,3 +181,11 @@ public sealed class ApiTestFixture : IAsyncLifetime
         await _postgres.DisposeAsync();
     }
 }
+
+public sealed record TaskRow(
+    Guid ProjectId,
+    string Title,
+    string? Description,
+    string Status,
+    Guid? AssigneeId,
+    DateOnly? Deadline);
