@@ -1,5 +1,7 @@
-using TaskTracker.Application.Users;
 using TaskTracker.Application.Exceptions;
+using TaskTracker.Application.Projects;
+using TaskTracker.Application.Users;
+using TaskTracker.Domain.Projects;
 using TaskTracker.Domain.Users;
 using Xunit;
 
@@ -69,8 +71,29 @@ public sealed class UserServiceTests
             () => service.CreateAsync(new CreateUserModel { DisplayName = "Another Ada", Email = "ADA@EXAMPLE.COM" }));
     }
 
+    [Fact]
+    public async Task ListProjectsReturnsProjectsOfUser()
+    {
+        var user = CreateUser("Ada Lovelace", "ada@example.com");
+        var project = new Project { Name = "Bridge" };
+        var repository = new InMemoryUserRepository([user]);
+        repository.UserProjects[user.Id] = [project];
+
+        var result = await CreateService(repository).ListProjectsAsync(user.Id);
+
+        Assert.Equal([new ProjectDto(project.Id, project.Name, project.Description)], result);
+    }
+
+    [Fact]
+    public async Task ListProjectsThrowsWhenUserDoesNotExist()
+    {
+        await Assert.ThrowsAsync<NotFoundException>(() => CreateService().ListProjectsAsync(Guid.NewGuid()));
+    }
+
     private sealed class InMemoryUserRepository : IUserRepository
     {
+        public Dictionary<Guid, List<Project>> UserProjects { get; } = [];
+
         private readonly List<User> _users;
 
         public InMemoryUserRepository(IEnumerable<User> users) => _users = [.. users];
@@ -94,10 +117,16 @@ public sealed class UserServiceTests
             _users.Add(user);
             return Task.CompletedTask;
         }
+
+        public Task<IReadOnlyList<Project>> ListProjectsAsync(Guid userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<Project>>(UserProjects.GetValueOrDefault(userId) ?? []);
     }
 
     private static UserService CreateService(IEnumerable<User>? users = null) =>
-        new(new InMemoryUserRepository(users ?? []), new UserMapper());
+        CreateService(new InMemoryUserRepository(users ?? []));
+
+    private static UserService CreateService(InMemoryUserRepository repository) =>
+        new(repository, new UserMapper(), new ProjectMapper());
 
     private static User CreateUser(string displayName, string email) => new()
     {

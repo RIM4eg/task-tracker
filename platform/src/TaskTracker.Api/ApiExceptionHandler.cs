@@ -13,23 +13,25 @@ internal sealed class ApiExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        if (exception is not ConflictException)
+        int? status = exception switch
+        {
+            ConflictException => StatusCodes.Status409Conflict,
+            NotFoundException => StatusCodes.Status404NotFound,
+            _ => null
+        };
+        if (status is null)
         {
             return false;
         }
 
-        logger.LogWarning("A request conflicted with the current state: {Message}", exception.Message);
-        httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
+        logger.LogWarning("Request ended with HTTP {Status}: {Message}", status, exception.Message);
+        httpContext.Response.StatusCode = status.Value;
 
+        // Title and type are filled from the status code by the problem details service.
         await problemDetailsService.WriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = StatusCodes.Status409Conflict,
-                Title = "Conflict",
-                Detail = exception.Message
-            }
+            ProblemDetails = new ProblemDetails { Status = status, Detail = exception.Message }
         });
 
         return true;

@@ -14,8 +14,10 @@ public partial class ProjectMapper
     [MapProperty(nameof(UpdateProjectModel.Name), nameof(Project.Name), Use = nameof(Trim))]
     public partial void Update(UpdateProjectModel model, [MappingTarget] Project project);
 
+    [MapperIgnoreSource(nameof(Project.Users))]
     public partial ProjectDto ToDto(Project project);
 
+    [MapperIgnoreSource(nameof(Project.Users))]
     public partial ProjectDto? ToDtoOrNull(Project? project);
 
     [UserMapping(Default = false)]

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TaskTracker.Application.Projects;
 using TaskTracker.Application.Users;
 
 namespace TaskTracker.Api.Controllers;
@@ -46,5 +47,18 @@ public sealed class UsersController(IUserService userService) : ControllerBase
         }
 
         return Ok(user);
+    }
+
+    /// <summary>Lists projects of a user.</summary>
+    /// <remarks>Returns the projects the user works in, ordered by name.</remarks>
+    /// <param name="id">User identifier.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    [HttpGet("{id:guid}/projects", Name = "ListUserProjects")]
+    [ProducesResponseType(typeof(IReadOnlyList<ProjectDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<ActionResult<IReadOnlyList<ProjectDto>>> ListProjects(Guid id, CancellationToken cancellationToken)
+    {
+        var projects = await _userService.ListProjectsAsync(id, cancellationToken);
+        return Ok(projects);
     }
 }

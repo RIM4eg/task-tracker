@@ -1,3 +1,4 @@
+using TaskTracker.Domain.Projects;
 using TaskTracker.Domain.Users;
 
 namespace TaskTracker.Application.Users;
@@ -11,4 +12,6 @@ public interface IUserRepository
     Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken = default);
 
     Task AddAsync(User user, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Project>> ListProjectsAsync(Guid userId, CancellationToken cancellationToken = default);
 }

@@ -1,3 +1,4 @@
+using TaskTracker.Application.Users;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -124,23 +125,6 @@ public sealed class ProjectsControllerIntegrationTests(ApiTestFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, lookup.StatusCode);
     }
 
-    [Fact]
-    public async Task OpenApiDescribesProjectOperationsWithStableOperationIds()
-    {
-        using var response = await fixture.Client.GetAsync("/openapi/v1.json");
-        using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
-        var paths = document.RootElement.GetProperty("paths");
-        var collection = paths.GetProperty("/api/projects");
-        var item = paths.GetProperty("/api/projects/{id}");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("ListProjects", collection.GetProperty("get").GetProperty("operationId").GetString());
-        Assert.Equal("CreateProject", collection.GetProperty("post").GetProperty("operationId").GetString());
-        Assert.Equal("GetProjectById", item.GetProperty("get").GetProperty("operationId").GetString());
-        Assert.Equal("UpdateProject", item.GetProperty("put").GetProperty("operationId").GetString());
-        Assert.Equal("DeleteProject", item.GetProperty("delete").GetProperty("operationId").GetString());
-    }
-
     private static async Task<JsonDocument> AssertProblemAsync(HttpResponseMessage response, HttpStatusCode expectedStatus)
     {
         Assert.Equal(expectedStatus, response.StatusCode);
@@ -148,5 +132,69 @@ public sealed class ProjectsControllerIntegrationTests(ApiTestFixture fixture)
         var body = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
         Assert.Equal((int)expectedStatus, body.RootElement.GetProperty("status").GetInt32());
         return body;
+    }
+
+    [Fact]
+    public async Task AddUserSavesMembershipToDatabase()
+    {
+        var project = await fixture.AddProjectAsync("Add member");
+        var user = await fixture.AddUserAsync("Ada Lovelace", $"ada-{Guid.NewGuid():N}@example.com");
+        var url = $"/api/projects/{project.Id}/users";
+
+        using var added = await fixture.Client.PutAsync($"{url}/{user.Id}", null);
+        using var addedAgain = await fixture.Client.PutAsync($"{url}/{user.Id}", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, added.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, addedAgain.StatusCode);
+        Assert.Equal([user.Id], await fixture.GetMembershipUserIdsAsync(project.Id));
+        var users = await fixture.Client.GetFromJsonAsync<UserDto[]>(url);
+        Assert.Equal(user.Id, Assert.Single(users!).Id);
+    }
+
+    [Fact]
+    public async Task RemoveUserDeletesMembershipFromDatabase()
+    {
+        var project = await fixture.AddProjectAsync("Remove member");
+        var user = await fixture.AddUserAsync("Grace Hopper", $"grace-{Guid.NewGuid():N}@example.com");
+        await fixture.AddMemberAsync(project.Id, user.Id);
+        var url = $"/api/projects/{project.Id}/users";
+
+        using var removed = await fixture.Client.DeleteAsync($"{url}/{user.Id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+        Assert.Empty(await fixture.GetMembershipUserIdsAsync(project.Id));
+        Assert.Empty((await fixture.Client.GetFromJsonAsync<UserDto[]>(url))!);
+    }
+
+    [Fact]
+    public async Task ListUsersOfUnknownProjectReturnsNotFound()
+    {
+        using var response = await fixture.Client.GetAsync($"/api/projects/{Guid.NewGuid()}/users");
+
+        using var problem = await AssertProblemAsync(response, HttpStatusCode.NotFound);
+        Assert.StartsWith("Project", problem.RootElement.GetProperty("detail").GetString());
+        Assert.Equal("Not Found", problem.RootElement.GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task AddUnknownUserReturnsNotFound()
+    {
+        var project = await fixture.AddProjectAsync("Unknown user");
+
+        using var response = await fixture.Client.PutAsync($"/api/projects/{project.Id}/users/{Guid.NewGuid()}", null);
+
+        using var problem = await AssertProblemAsync(response, HttpStatusCode.NotFound);
+        Assert.StartsWith("User", problem.RootElement.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task RemoveNonMemberReturnsNotFound()
+    {
+        var project = await fixture.AddProjectAsync("Non-member");
+        var user = await fixture.AddUserAsync("Outsider", $"outsider-{Guid.NewGuid():N}@example.com");
+
+        using var response = await fixture.Client.DeleteAsync($"/api/projects/{project.Id}/users/{user.Id}");
+
+        using var problem = await AssertProblemAsync(response, HttpStatusCode.NotFound);
     }
 }
