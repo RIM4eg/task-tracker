@@ -5,9 +5,18 @@
 From the repository root:
 
 ```sh
-cd devbox
 docker compose up --build
 ```
+
+## Tests
+
+Run all backend tests from the repository root:
+
+```sh
+dotnet test platform/TaskTracker.slnx
+```
+
+The API integration tests start PostgreSQL and S3Mock with Testcontainers, so Docker must be running. They exercise API startup and the migration runner, health endpoints, Swagger UI, and the generated OpenAPI document. Business service, repository, storage, and authentication tests will be added alongside those implementations.
 
 The API is available at <http://localhost:5000>. Explore the API in [Swagger UI](http://localhost:5000/swagger) or view the generated [OpenAPI JSON](http://localhost:5000/openapi/v1.json). PostgreSQL and S3Mock are private to the Compose network.
 

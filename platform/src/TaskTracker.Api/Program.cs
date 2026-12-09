@@ -22,3 +22,5 @@ app.MapGet("/health/live", () => TypedResults.Ok())
 app.MapHealthChecks("/health/ready").ExcludeFromDescription();
 
 app.Run();
+
+public partial class Program { }
