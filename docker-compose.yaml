@@ -32,6 +32,28 @@ services:
       retries: 12
       start_period: 5s
 
+  seed:
+    image: postgres:17.12-alpine
+    depends_on:
+      platform:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-task_tracker}
+      PGUSER: ${POSTGRES_USER:-task_tracker}
+    volumes:
+      - ./platform/fixtures/seed.sql:/seed.sql:ro
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        if [ "$$(psql -tAc 'SELECT count(*) FROM users')" = 0 ]; then
+          psql -v ON_ERROR_STOP=1 -f /seed.sql
+        else
+          echo "Users table is not empty; skipping seed."
+        fi
+    restart: "no"
+
   postgres:
     image: postgres:17.12-alpine
     ports:

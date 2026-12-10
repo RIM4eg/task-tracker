@@ -33,13 +33,11 @@ The Compose ports are bound to localhost and match the API's local settings.
 
 Versioned SQL migrations in `platform/src/TaskTracker.Infrastructure/Database/Migrations/` are applied by the API at startup. Use UTC timestamps in Evolve's version segments, for example `V2026_12_09_143015__Create_projects.sql` (`VYYYY_MM_DD_HHmmss__Description.sql`).
 
-To fill a local database with sample users, projects, tasks and comments, run this after the API has applied the migrations:
+`docker compose up` also runs a one-shot `seed` container after the API is healthy. If the `users` table is empty, it loads sample users, projects, memberships, tasks and comments from `platform/fixtures/seed.sql`; otherwise it does nothing. The API itself never seeds data. When the API runs from an IDE, seed the database after the API has applied the migrations:
 
 ```sh
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U task_tracker -d task_tracker < platform/fixtures/seed.sql
+docker compose run --rm --no-deps seed
 ```
-
-The script uses fixed IDs and skips rows that already exist, so it is safe to run again. It is not a migration and never runs automatically.
 
 ## Build
 
