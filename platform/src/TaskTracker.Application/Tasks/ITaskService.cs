@@ -11,4 +11,6 @@ public interface ITaskService
     Task<TaskDto?> UpdateAsync(Guid id, UpdateTaskModel model, CancellationToken cancellationToken = default);
 
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default);
 }

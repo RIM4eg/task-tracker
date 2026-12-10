@@ -1,3 +1,4 @@
+using TaskTracker.Application.Attachments;
 using TaskTracker.Application.Exceptions;
 using TaskTracker.Application.Projects;
 
@@ -6,6 +7,7 @@ namespace TaskTracker.Application.Tasks;
 public sealed class TaskService(
     ITaskRepository repository,
     IProjectRepository projectRepository,
+    IAttachmentService attachmentService,
     TaskMapper mapper) : ITaskService
 {
     public async Task<IReadOnlyList<TaskDto>> ListByProjectAsync(
@@ -57,8 +59,18 @@ public sealed class TaskService(
         return mapper.ToDto(task);
     }
 
-    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
-        repository.DeleteAsync(id, cancellationToken);
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        await attachmentService.DeleteByTasksAsync([id], cancellationToken);
+        return await repository.DeleteAsync(id, cancellationToken);
+    }
+
+    public async Task DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+    {
+        var tasks = await repository.ListByProjectAsync(projectId, cancellationToken);
+        await attachmentService.DeleteByTasksAsync([.. tasks.Select(task => task.Id)], cancellationToken);
+        await repository.DeleteByProjectAsync(projectId, cancellationToken);
+    }
 
     private async Task EnsureAssigneeWorksInProjectAsync(
         Guid projectId,

@@ -25,6 +25,278 @@
         }
       }
     },
+    "/api/tasks/{taskId}/attachments": {
+      "get": {
+        "tags": [
+          "Attachments"
+        ],
+        "summary": "Lists files attached to a task.",
+        "description": "Returns the task's attachments in upload order.",
+        "operationId": "ListTaskAttachments",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "description": "Task identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttachmentDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttachmentDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttachmentDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Attachments"
+        ],
+        "summary": "Uploads a file to a task.",
+        "description": "Send the file as `multipart/form-data` in a part named `file`, up to 25 MB. Returns the stored file's\r\nmetadata and its URL in the `Location` header.",
+        "operationId": "UploadTaskAttachment",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "description": "Task identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The file to attach.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The file was stored.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The file is missing, empty, too large, or its name is longer than 255 characters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The task does not exist.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachments/{id}": {
+      "get": {
+        "tags": [
+          "Attachments"
+        ],
+        "summary": "Gets attachment metadata by ID.",
+        "operationId": "GetAttachmentById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Attachment identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Attachments"
+        ],
+        "summary": "Deletes an attachment and its file.",
+        "operationId": "DeleteAttachment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Attachment identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachments/{id}/content": {
+      "get": {
+        "tags": [
+          "Attachments"
+        ],
+        "summary": "Downloads an attached file.",
+        "description": "Returns the file with its stored media type and a `Content-Disposition` header carrying the original\r\nfile name. Use this URL directly as a link or `href` to download the file in the browser.",
+        "operationId": "DownloadAttachment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Attachment identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tasks/{taskId}/comments": {
       "get": {
         "tags": [
@@ -107,7 +379,7 @@
           }
         ],
         "requestBody": {
-          "description": "Cancels the request.",
+          "description": "Author and text of the comment.",
           "content": {
             "application/json": {
               "schema": {
@@ -301,7 +573,7 @@
         "description": "Returns the created project and its URL in the `Location` header.",
         "operationId": "CreateProject",
         "requestBody": {
-          "description": "Cancels the request.",
+          "description": "Values for the new project.",
           "content": {
             "application/json": {
               "schema": {
@@ -422,7 +694,7 @@
           }
         ],
         "requestBody": {
-          "description": "Cancels the request.",
+          "description": "Replacement values for the project.",
           "content": {
             "application/json": {
               "schema": {
@@ -751,7 +1023,7 @@
           }
         ],
         "requestBody": {
-          "description": "Cancels the request.",
+          "description": "Values for the new task.",
           "content": {
             "application/json": {
               "schema": {
@@ -892,7 +1164,7 @@
           }
         ],
         "requestBody": {
-          "description": "Cancels the request.",
+          "description": "Replacement values for the task.",
           "content": {
             "application/json": {
               "schema": {
@@ -1003,6 +1275,7 @@
         "summary": "Creates a user.",
         "operationId": "CreateUser",
         "requestBody": {
+          "description": "Values for the new user.",
           "content": {
             "application/json": {
               "schema": {
@@ -1254,6 +1527,36 @@
   },
   "components": {
     "schemas": {
+      "AttachmentDto": {
+        "required": [
+          "id",
+          "taskId",
+          "fileName",
+          "contentType",
+          "sizeBytes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "CommentDto": {
         "required": [
           "id",
@@ -1376,6 +1679,10 @@
           }
         }
       },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -1392,11 +1699,9 @@
             ]
           },
           "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -1443,6 +1748,10 @@
           "InProgress",
           "Done"
         ]
+      },
+      "Stream": {
+        "type": "string",
+        "format": "binary"
       },
       "TaskDto": {
         "required": [
@@ -1592,11 +1901,9 @@
             ]
           },
           "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -1628,6 +1935,9 @@
   "tags": [
     {
       "name": "TaskTracker.Api"
+    },
+    {
+      "name": "Attachments"
     },
     {
       "name": "Comments"

@@ -124,6 +124,7 @@ public sealed class CommentServiceTests
         public Task AddAsync(ProjectTask task, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     private sealed class UserLookup(User user) : IUserRepository

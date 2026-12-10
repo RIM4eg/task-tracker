@@ -1,12 +1,16 @@
+using Amazon.S3;
+using Amazon.S3.Model;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using TaskTracker.Application.Attachments;
 using TaskTracker.Application.Comments;
 using TaskTracker.Application.Projects;
 using TaskTracker.Application.Tasks;
 using TaskTracker.Application.Users;
+using TaskTracker.Domain.Attachments;
 using TaskTracker.Domain.Comments;
 using TaskTracker.Domain.Projects;
 using TaskTracker.Domain.Tasks;
@@ -139,6 +143,56 @@ public sealed class ApiTestFixture : IAsyncLifetime
     public Task<IReadOnlyList<Guid>> GetCommentIdsAsync(Guid taskId) =>
         QueryIdsAsync("SELECT id FROM comments WHERE task_id = $1 ORDER BY id", taskId);
 
+    public async Task<Attachment> AddAttachmentRowAsync(
+        Guid taskId,
+        string fileName,
+        long sizeBytes = 1,
+        bool isUploaded = true)
+    {
+        var attachment = new Attachment
+        {
+            TaskId = taskId,
+            FileName = fileName,
+            ContentType = "application/pdf",
+            SizeBytes = sizeBytes,
+            IsUploaded = isUploaded
+        };
+        await using var scope = _factory!.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IAttachmentRepository>().AddAsync(attachment);
+        return attachment;
+    }
+
+    public async Task<AttachmentRow?> GetAttachmentRowAsync(Guid attachmentId)
+    {
+        var dataSource = _factory!.Services.GetRequiredService<NpgsqlDataSource>();
+        await using var command = dataSource.CreateCommand(
+            "SELECT task_id, file_name, content_type, size_bytes, is_uploaded FROM attachments WHERE id = $1");
+        command.Parameters.Add(new NpgsqlParameter { Value = attachmentId });
+        await using var reader = await command.ExecuteReaderAsync();
+        return await reader.ReadAsync()
+            ? new AttachmentRow(reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetInt64(3), reader.GetBoolean(4))
+            : null;
+    }
+
+    public Task<IReadOnlyList<Guid>> GetAttachmentIdsAsync(Guid taskId) =>
+        QueryIdsAsync("SELECT id FROM attachments WHERE task_id = $1 ORDER BY id", taskId);
+
+    public async Task<byte[]?> GetStoredFileAsync(Guid attachmentId)
+    {
+        var client = _factory!.Services.GetRequiredService<IAmazonS3>();
+        try
+        {
+            using var response = await client.GetObjectAsync(BucketName, attachmentId.ToString());
+            using var buffer = new MemoryStream();
+            await response.ResponseStream.CopyToAsync(buffer);
+            return buffer.ToArray();
+        }
+        catch (AmazonS3Exception exception) when (exception.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+
     public Task<IReadOnlyList<Guid>> GetMembershipUserIdsAsync(Guid projectId) =>
         QueryIdsAsync("SELECT user_id FROM project_members WHERE project_id = $1 ORDER BY user_id", projectId);
 
@@ -215,3 +269,5 @@ public sealed record TaskRow(
     DateOnly? Deadline);
 
 public sealed record CommentRow(Guid TaskId, Guid AuthorId, string Body);
+
+public sealed record AttachmentRow(Guid TaskId, string FileName, string ContentType, long SizeBytes, bool IsUploaded);

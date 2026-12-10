@@ -13,6 +13,7 @@ public sealed class TaskServiceTests
     private readonly Project _project = new() { Name = "Bridge" };
     private readonly User _member = CreateUser("Member");
     private readonly InMemoryTaskRepository _tasks = new();
+    private readonly AttachmentCleanupSpy _attachments = new();
 
     public TaskServiceTests() => _project.Users.Add(_member);
 
@@ -141,17 +142,38 @@ public sealed class TaskServiceTests
     }
 
     [Fact]
-    public async Task DeleteRemovesTask()
+    public async Task DeleteRemovesTaskAndItsAttachments()
     {
         var task = AddTask("Survey");
+        var other = AddTask("Inspect");
         var service = CreateService();
 
         Assert.True(await service.DeleteAsync(task.Id));
-        Assert.False(await service.DeleteAsync(task.Id));
-        Assert.Empty(_tasks.Tasks);
+        Assert.Equal([other.Id], _tasks.Tasks.Select(item => item.Id));
+        Assert.Equal([task.Id], _attachments.CleanedTaskIds);
     }
 
-    private TaskService CreateService() => new(_tasks, new ProjectLookup(_project), new TaskMapper());
+    [Fact]
+    public async Task DeleteByProjectRemovesProjectTasksAndTheirAttachments()
+    {
+        var first = AddTask("Survey");
+        var second = AddTask("Inspect");
+        var elsewhere = new ProjectTask { ProjectId = Guid.NewGuid(), Title = "Elsewhere" };
+        _tasks.Tasks.Add(elsewhere);
+
+        await CreateService().DeleteByProjectAsync(_project.Id);
+
+        Assert.Equal([elsewhere.Id], _tasks.Tasks.Select(task => task.Id));
+        Assert.Equal([first.Id, second.Id], _attachments.CleanedTaskIds);
+    }
+
+    [Fact]
+    public async Task DeleteReturnsFalseWhenTaskDoesNotExist()
+    {
+        Assert.False(await CreateService().DeleteAsync(Guid.NewGuid()));
+    }
+
+    private TaskService CreateService() => new(_tasks, new ProjectLookup(_project), _attachments, new TaskMapper());
 
     private ProjectTask AddTask(string title, Guid? assigneeId = null)
     {
@@ -193,6 +215,12 @@ public sealed class TaskServiceTests
 
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Tasks.RemoveAll(task => task.Id == id) > 0);
+
+        public Task DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+        {
+            Tasks.RemoveAll(task => task.ProjectId == projectId);
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class ProjectLookup(Project project) : IProjectRepository

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TaskTracker.Domain.Attachments;
 using TaskTracker.Domain.Comments;
 using TaskTracker.Domain.Projects;
 using TaskTracker.Domain.Tasks;
@@ -12,6 +13,7 @@ public sealed class TaskTrackerDbContext(DbContextOptions<TaskTrackerDbContext> 
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectTask> Tasks => Set<ProjectTask>();
     public DbSet<Comment> Comments => Set<Comment>();
+    public DbSet<Attachment> Attachments => Set<Attachment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

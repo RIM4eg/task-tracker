@@ -119,4 +119,20 @@ public sealed class TaskRepositoryIntegrationTests(ApiTestFixture fixture)
 
         Assert.Null(await fixture.GetTaskRowAsync(task.Id));
     }
+
+    [Fact]
+    public async Task DeleteByProjectDeletesOnlyThatProjectsTasks()
+    {
+        var project = await fixture.AddProjectAsync("Delete tasks");
+        var other = await fixture.AddProjectAsync("Keep tasks");
+        await fixture.AddTaskAsync(project.Id, "Survey");
+        await fixture.AddTaskAsync(project.Id, "Inspect");
+        var kept = await fixture.AddTaskAsync(other.Id, "Keep");
+        await using var scope = fixture.Services.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<ITaskRepository>().DeleteByProjectAsync(project.Id);
+
+        Assert.Empty(await fixture.GetTaskIdsAsync(project.Id));
+        Assert.Equal([kept.Id], await fixture.GetTaskIdsAsync(other.Id));
+    }
 }

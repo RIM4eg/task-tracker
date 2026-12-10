@@ -22,7 +22,6 @@ public sealed class ProjectsController(IProjectService projectService) : Control
 
     /// <summary>Gets a project by ID.</summary>
     /// <param name="id">Project identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpGet("{id:guid}", Name = "GetProjectById")]
     [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
@@ -35,7 +34,6 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     /// <summary>Creates a project.</summary>
     /// <remarks>Returns the created project and its URL in the <c>Location</c> header.</remarks>
     /// <param name="model">Values for the new project.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpPost(Name = "CreateProject")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status201Created)]
@@ -50,7 +48,6 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     /// <remarks>Replaces the project's name and description. An omitted description clears it.</remarks>
     /// <param name="id">Project identifier.</param>
     /// <param name="model">Replacement values for the project.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpPut("{id:guid}", Name = "UpdateProject")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status200OK)]
@@ -67,7 +64,6 @@ public sealed class ProjectsController(IProjectService projectService) : Control
 
     /// <summary>Deletes a project.</summary>
     /// <param name="id">Project identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpDelete("{id:guid}", Name = "DeleteProject")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
@@ -80,7 +76,6 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     /// <summary>Lists users in a project.</summary>
     /// <remarks>Returns the users who work in the project, ordered by display name.</remarks>
     /// <param name="id">Project identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpGet("{id:guid}/users", Name = "ListProjectUsers")]
     [ProducesResponseType(typeof(IReadOnlyList<UserDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
@@ -94,7 +89,6 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     /// <remarks>Adding a user who is already a member succeeds without changes.</remarks>
     /// <param name="id">Project identifier.</param>
     /// <param name="userId">Identifier of the user to add.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <response code="204">The user works in the project.</response>
     /// <response code="404">The project or the user does not exist.</response>
     [HttpPut("{id:guid}/users/{userId:guid}", Name = "AddProjectUser")]
@@ -109,7 +103,6 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     /// <summary>Removes a user from a project.</summary>
     /// <param name="id">Project identifier.</param>
     /// <param name="userId">Identifier of the user to remove.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <response code="204">The user was removed from the project.</response>
     /// <response code="404">The project does not exist or the user is not its member.</response>
     [HttpDelete("{id:guid}/users/{userId:guid}", Name = "RemoveProjectUser")]

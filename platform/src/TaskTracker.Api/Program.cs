@@ -1,7 +1,10 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using TaskTracker.Api;
+using TaskTracker.Application.Attachments;
 using TaskTracker.Application.Comments;
 using TaskTracker.Infrastructure;
+using TaskTracker.Infrastructure.Attachments;
 using TaskTracker.Infrastructure.Comments;
 using TaskTracker.Application.Projects;
 using TaskTracker.Application.Tasks;
@@ -12,9 +15,9 @@ using TaskTracker.Infrastructure.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-// The OpenAPI document reads these options, so enums are described as the strings the controllers send.
-builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
+// The OpenAPI document reads these options, so it describes JSON exactly as the controllers send it.
+builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -34,6 +37,10 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<ICommentRepository, CommentRepository>();
 builder.Services.AddSingleton<CommentMapper>();
 builder.Services.AddScoped<ICommentService, CommentService>();
+builder.Services.AddSingleton<IFileStorage, S3FileStorage>();
+builder.Services.AddScoped<IAttachmentRepository, AttachmentRepository>();
+builder.Services.AddSingleton<AttachmentMapper>();
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();
@@ -48,6 +55,12 @@ app.MapGet("/health/live", () => TypedResults.Ok())
 app.MapHealthChecks("/health/ready").ExcludeFromDescription();
 
 app.Run();
+
+static void ConfigureJson(JsonSerializerOptions options)
+{
+    options.Converters.Add(new JsonStringEnumConverter());
+    options.NumberHandling = JsonNumberHandling.Strict;
+}
 
 /// <summary>Exposes the API entry point for integration testing.</summary>
 public partial class Program { }

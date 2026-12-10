@@ -24,6 +24,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AttachmentDto,
   CommentDto,
   CreateCommentModel,
   CreateProjectModel,
@@ -34,6 +35,7 @@ import type {
   TaskDto,
   UpdateProjectModel,
   UpdateTaskModel,
+  UploadTaskAttachmentBody,
   UserDto,
   ValidationProblemDetails
 } from './models';
@@ -180,6 +182,495 @@ export function useGetLiveness<TData = Awaited<ReturnType<typeof getLiveness>>, 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetLivenessQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListTaskAttachmentsUrl = (taskId: string,) => {
+
+
+
+
+  return `/api/tasks/${taskId}/attachments`
+}
+
+/**
+ * Returns the task's attachments in upload order.
+ * @summary Lists files attached to a task.
+ */
+export const listTaskAttachments = async (taskId: string, options?: Parameters<typeof request>[1]): Promise<AttachmentDto[]> => {
+
+  return request<AttachmentDto[]>(getListTaskAttachmentsUrl(taskId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTaskAttachmentsQueryKey = (taskId: string,) => {
+    return [
+    `/api/tasks/${taskId}/attachments`
+    ] as const;
+    }
+
+
+export const getListTaskAttachmentsQueryOptions = <TData = Awaited<ReturnType<typeof listTaskAttachments>>, TError = ProblemDetails>(taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskAttachments>>, TError, TData>>, request?: SecondParameter<typeof request>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTaskAttachmentsQueryKey(taskId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTaskAttachments>>> = ({ signal }) => listTaskAttachments(taskId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: taskId !== null && taskId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTaskAttachments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListTaskAttachmentsQueryResult = NonNullable<Awaited<ReturnType<typeof listTaskAttachments>>>
+export type ListTaskAttachmentsQueryError = ProblemDetails
+
+
+/**
+ * Returns the task's attachments in upload order.
+ * @summary Lists files attached to a task.
+ */
+export function useListTaskAttachments<TData = Awaited<ReturnType<typeof listTaskAttachments>>, TError = ProblemDetails>(
+ taskId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskAttachments>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTaskAttachments>>,
+          TError,
+          Awaited<ReturnType<typeof listTaskAttachments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the task's attachments in upload order.
+ * @summary Lists files attached to a task.
+ */
+export function useListTaskAttachments<TData = Awaited<ReturnType<typeof listTaskAttachments>>, TError = ProblemDetails>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskAttachments>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTaskAttachments>>,
+          TError,
+          Awaited<ReturnType<typeof listTaskAttachments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the task's attachments in upload order.
+ * @summary Lists files attached to a task.
+ */
+export function useListTaskAttachments<TData = Awaited<ReturnType<typeof listTaskAttachments>>, TError = ProblemDetails>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskAttachments>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the task's attachments in upload order.
+ * @summary Lists files attached to a task.
+ */
+export function useListTaskAttachments<TData = Awaited<ReturnType<typeof listTaskAttachments>>, TError = ProblemDetails>(
+ taskId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskAttachments>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListTaskAttachmentsQueryOptions(taskId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUploadTaskAttachmentUrl = (taskId: string,) => {
+
+
+
+
+  return `/api/tasks/${taskId}/attachments`
+}
+
+/**
+ * Send the file as `multipart/form-data` in a part named `file`, up to 25 MB. Returns the stored file's
+ * metadata and its URL in the `Location` header.
+ * @summary Uploads a file to a task.
+ */
+export const uploadTaskAttachment = async (taskId: string,
+    uploadTaskAttachmentBody: UploadTaskAttachmentBody, options?: Parameters<typeof request>[1]): Promise<AttachmentDto> => {
+    const formData = new FormData();
+if(uploadTaskAttachmentBody.file !== undefined) {
+ formData.append(`file`, uploadTaskAttachmentBody.file);
+ }
+
+  return request<AttachmentDto>(getUploadTaskAttachmentUrl(taskId),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getUploadTaskAttachmentMutationKey = () => ['uploadTaskAttachment'] as const;
+
+export const getUploadTaskAttachmentMutationOptions = <TError = ValidationProblemDetails | ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadTaskAttachment>>, TError,UploadTaskAttachmentMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadTaskAttachment>>, TError,UploadTaskAttachmentMutationVariables, TContext> => {
+
+const mutationKey = getUploadTaskAttachmentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadTaskAttachment>>, UploadTaskAttachmentMutationVariables> = (props) => {
+          const {taskId,data} = props ?? {};
+
+          return  uploadTaskAttachment(taskId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadTaskAttachmentMutationResult = NonNullable<Awaited<ReturnType<typeof uploadTaskAttachment>>>
+    export type UploadTaskAttachmentMutationBody = UploadTaskAttachmentBody
+    export type UploadTaskAttachmentMutationError = ValidationProblemDetails | ProblemDetails
+    export type UploadTaskAttachmentMutationVariables = {taskId: string;data: UploadTaskAttachmentBody}
+
+    /**
+ * Send the file as `multipart/form-data` in a part named `file`, up to 25 MB. Returns the stored file's
+ * metadata and its URL in the `Location` header.
+ * @summary Uploads a file to a task.
+ */
+export const useUploadTaskAttachment = <TError = ValidationProblemDetails | ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadTaskAttachment>>, TError,UploadTaskAttachmentMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadTaskAttachment>>,
+        TError,
+        UploadTaskAttachmentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadTaskAttachmentMutationOptions(options), queryClient);
+    }
+
+export const getGetAttachmentByIdUrl = (id: string,) => {
+
+
+
+
+  return `/api/attachments/${id}`
+}
+
+/**
+ * @summary Gets attachment metadata by ID.
+ */
+export const getAttachmentById = async (id: string, options?: Parameters<typeof request>[1]): Promise<AttachmentDto> => {
+
+  return request<AttachmentDto>(getGetAttachmentByIdUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAttachmentByIdQueryKey = (id: string,) => {
+    return [
+    `/api/attachments/${id}`
+    ] as const;
+    }
+
+
+export const getGetAttachmentByIdQueryOptions = <TData = Awaited<ReturnType<typeof getAttachmentById>>, TError = ProblemDetails>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttachmentById>>, TError, TData>>, request?: SecondParameter<typeof request>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAttachmentByIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAttachmentById>>> = ({ signal }) => getAttachmentById(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAttachmentById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAttachmentByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getAttachmentById>>>
+export type GetAttachmentByIdQueryError = ProblemDetails
+
+
+/** @summary Gets attachment metadata by ID. */
+export function useGetAttachmentById<TData = Awaited<ReturnType<typeof getAttachmentById>>, TError = ProblemDetails>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttachmentById>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAttachmentById>>,
+          TError,
+          Awaited<ReturnType<typeof getAttachmentById>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Gets attachment metadata by ID. */
+export function useGetAttachmentById<TData = Awaited<ReturnType<typeof getAttachmentById>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttachmentById>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAttachmentById>>,
+          TError,
+          Awaited<ReturnType<typeof getAttachmentById>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Gets attachment metadata by ID. */
+export function useGetAttachmentById<TData = Awaited<ReturnType<typeof getAttachmentById>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttachmentById>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Gets attachment metadata by ID. */
+export function useGetAttachmentById<TData = Awaited<ReturnType<typeof getAttachmentById>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttachmentById>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAttachmentByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteAttachmentUrl = (id: string,) => {
+
+
+
+
+  return `/api/attachments/${id}`
+}
+
+/**
+ * @summary Deletes an attachment and its file.
+ */
+export const deleteAttachment = async (id: string, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getDeleteAttachmentUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAttachmentMutationKey = () => ['deleteAttachment'] as const;
+
+export const getDeleteAttachmentMutationOptions = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAttachment>>, TError,DeleteAttachmentMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAttachment>>, TError,DeleteAttachmentMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAttachmentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAttachment>>, DeleteAttachmentMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAttachment(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAttachmentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAttachment>>>
+
+    export type DeleteAttachmentMutationError = ProblemDetails
+    export type DeleteAttachmentMutationVariables = {id: string}
+
+    /** @summary Deletes an attachment and its file. */
+export const useDeleteAttachment = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAttachment>>, TError,DeleteAttachmentMutationVariables, TContext>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAttachment>>,
+        TError,
+        DeleteAttachmentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAttachmentMutationOptions(options), queryClient);
+    }
+
+export const getDownloadAttachmentUrl = (id: string,) => {
+
+
+
+
+  return `/api/attachments/${id}/content`
+}
+
+/**
+ * Returns the file with its stored media type and a `Content-Disposition` header carrying the original
+ * file name. Use this URL directly as a link or `href` to download the file in the browser.
+ * @summary Downloads an attached file.
+ */
+export const downloadAttachment = async (id: string, options?: Parameters<typeof request>[1]): Promise<Blob> => {
+
+  return request<Blob>(getDownloadAttachmentUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadAttachmentQueryKey = (id: string,) => {
+    return [
+    `/api/attachments/${id}/content`
+    ] as const;
+    }
+
+
+export const getDownloadAttachmentQueryOptions = <TData = Awaited<ReturnType<typeof downloadAttachment>>, TError = ProblemDetails>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadAttachment>>, TError, TData>>, request?: SecondParameter<typeof request>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadAttachmentQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadAttachment>>> = ({ signal }) => downloadAttachment(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadAttachment>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DownloadAttachmentQueryResult = NonNullable<Awaited<ReturnType<typeof downloadAttachment>>>
+export type DownloadAttachmentQueryError = ProblemDetails
+
+
+/**
+ * Returns the file with its stored media type and a `Content-Disposition` header carrying the original
+ * file name. Use this URL directly as a link or `href` to download the file in the browser.
+ * @summary Downloads an attached file.
+ */
+export function useDownloadAttachment<TData = Awaited<ReturnType<typeof downloadAttachment>>, TError = ProblemDetails>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadAttachment>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadAttachment>>,
+          TError,
+          Awaited<ReturnType<typeof downloadAttachment>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the file with its stored media type and a `Content-Disposition` header carrying the original
+ * file name. Use this URL directly as a link or `href` to download the file in the browser.
+ * @summary Downloads an attached file.
+ */
+export function useDownloadAttachment<TData = Awaited<ReturnType<typeof downloadAttachment>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadAttachment>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadAttachment>>,
+          TError,
+          Awaited<ReturnType<typeof downloadAttachment>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the file with its stored media type and a `Content-Disposition` header carrying the original
+ * file name. Use this URL directly as a link or `href` to download the file in the browser.
+ * @summary Downloads an attached file.
+ */
+export function useDownloadAttachment<TData = Awaited<ReturnType<typeof downloadAttachment>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadAttachment>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the file with its stored media type and a `Content-Disposition` header carrying the original
+ * file name. Use this URL directly as a link or `href` to download the file in the browser.
+ * @summary Downloads an attached file.
+ */
+export function useDownloadAttachment<TData = Awaited<ReturnType<typeof downloadAttachment>>, TError = ProblemDetails>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadAttachment>>, TError, TData>>, request?: SecondParameter<typeof request>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getDownloadAttachmentQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

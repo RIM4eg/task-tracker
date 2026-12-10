@@ -34,4 +34,9 @@ public sealed class TaskRepository(TaskTrackerDbContext dbContext) : ITaskReposi
         await dbContext.Tasks
             .Where(task => task.Id == id)
             .ExecuteDeleteAsync(cancellationToken) > 0;
+
+    public Task DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default) =>
+        dbContext.Tasks
+            .Where(task => task.ProjectId == projectId)
+            .ExecuteDeleteAsync(cancellationToken);
 }

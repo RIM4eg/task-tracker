@@ -18,10 +18,7 @@
       "cwd": "${workspaceFolder}/spa",
       "args": [
         "--host",
-        "localhost",
-        "--port",
-        "5173",
-        "--strictPort"
+        "localhost"
       ],
       "console": "integratedTerminal"
     }
