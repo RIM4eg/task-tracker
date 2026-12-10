@@ -7,6 +7,7 @@ namespace TaskTracker.Api.Controllers;
 /// <param name="commentService">Application service used to read and change comments.</param>
 [ApiController]
 [Route("api")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized, "application/problem+json")]
 public sealed class CommentsController(ICommentService commentService) : ControllerBase
 {
     /// <summary>Lists comments on a task.</summary>

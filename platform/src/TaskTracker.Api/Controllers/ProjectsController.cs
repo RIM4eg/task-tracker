@@ -8,6 +8,7 @@ namespace TaskTracker.Api.Controllers;
 /// <param name="projectService">Application service used to read and change projects.</param>
 [ApiController]
 [Route("api/projects")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized, "application/problem+json")]
 public sealed class ProjectsController(IProjectService projectService) : ControllerBase
 {
     /// <summary>Lists projects.</summary>

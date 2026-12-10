@@ -1081,7 +1081,7 @@ export const getListProjectsQueryKey = () => {
     }
 
 
-export const getListProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listProjects>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof request>}
+export const getListProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listProjects>>, TError = ProblemDetails>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof request>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1100,14 +1100,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListProjectsQueryResult = NonNullable<Awaited<ReturnType<typeof listProjects>>>
-export type ListProjectsQueryError = unknown
+export type ListProjectsQueryError = ProblemDetails
 
 
 /**
  * Returns all projects ordered by name.
  * @summary Lists projects.
  */
-export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = unknown>(
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ProblemDetails>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listProjects>>,
@@ -1121,7 +1121,7 @@ export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>
  * Returns all projects ordered by name.
  * @summary Lists projects.
  */
-export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = unknown>(
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listProjects>>,
@@ -1135,7 +1135,7 @@ export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>
  * Returns all projects ordered by name.
  * @summary Lists projects.
  */
-export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = unknown>(
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof request>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -1143,7 +1143,7 @@ export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>
  * Returns all projects ordered by name.
  * @summary Lists projects.
  */
-export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = unknown>(
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof request>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -1190,7 +1190,7 @@ export const createProject = async (createProjectModel: CreateProjectModel, opti
 
 export const getCreateProjectMutationKey = () => ['createProject'] as const;
 
-export const getCreateProjectMutationOptions = <TError = ValidationProblemDetails,
+export const getCreateProjectMutationOptions = <TError = ValidationProblemDetails | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProject>>, TError,CreateProjectMutationVariables, TContext>, request?: SecondParameter<typeof request>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createProject>>, TError,CreateProjectMutationVariables, TContext> => {
 
@@ -1219,14 +1219,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateProjectMutationResult = NonNullable<Awaited<ReturnType<typeof createProject>>>
     export type CreateProjectMutationBody = CreateProjectModel
-    export type CreateProjectMutationError = ValidationProblemDetails
+    export type CreateProjectMutationError = ValidationProblemDetails | ProblemDetails
     export type CreateProjectMutationVariables = {data: CreateProjectModel}
 
     /**
  * Returns the created project and its URL in the `Location` header.
  * @summary Creates a project.
  */
-export const useCreateProject = <TError = ValidationProblemDetails,
+export const useCreateProject = <TError = ValidationProblemDetails | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProject>>, TError,CreateProjectMutationVariables, TContext>, request?: SecondParameter<typeof request>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createProject>>,
@@ -2302,7 +2302,7 @@ export const getListUsersQueryKey = () => {
     }
 
 
-export const getListUsersQueryOptions = <TData = Awaited<ReturnType<typeof listUsers>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof request>}
+export const getListUsersQueryOptions = <TData = Awaited<ReturnType<typeof listUsers>>, TError = ProblemDetails>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof request>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2321,14 +2321,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listUsers>>>
-export type ListUsersQueryError = unknown
+export type ListUsersQueryError = ProblemDetails
 
 
 /**
  * Returns users ordered by display name.
  * @summary Lists users available for project workflows.
  */
-export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = unknown>(
+export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ProblemDetails>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listUsers>>,
@@ -2342,7 +2342,7 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
  * Returns users ordered by display name.
  * @summary Lists users available for project workflows.
  */
-export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = unknown>(
+export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listUsers>>,
@@ -2356,7 +2356,7 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
  * Returns users ordered by display name.
  * @summary Lists users available for project workflows.
  */
-export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = unknown>(
+export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof request>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -2364,7 +2364,7 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
  * Returns users ordered by display name.
  * @summary Lists users available for project workflows.
  */
-export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = unknown>(
+export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof request>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
