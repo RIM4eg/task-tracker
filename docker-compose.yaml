@@ -32,6 +32,15 @@ services:
       retries: 12
       start_period: 5s
 
+  spa:
+    build:
+      context: ./spa
+    ports:
+      - "127.0.0.1:${SPA_HOST_PORT:-8080}:8080"
+    depends_on:
+      platform:
+        condition: service_healthy
+
   seed:
     image: postgres:17.12-alpine
     depends_on:

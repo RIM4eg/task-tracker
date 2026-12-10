@@ -8,6 +8,8 @@ From the repository root:
 docker compose up --build
 ```
 
+Open the UI at <http://localhost:8080>.
+
 ## Tests
 
 Run all backend tests from the repository root:
