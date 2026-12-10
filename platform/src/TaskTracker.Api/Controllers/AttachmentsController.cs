@@ -72,6 +72,7 @@ public sealed class AttachmentsController(IAttachmentService attachmentService) 
     }
 
     /// <summary>Gets attachment metadata by ID.</summary>
+    /// <remarks>Returns the file's name, media type and size. Download the file itself from <c>GET /api/attachments/{id}/content</c>.</remarks>
     /// <param name="id">Attachment identifier.</param>
     [HttpGet("attachments/{id:guid}", Name = "GetAttachmentById")]
     [ProducesResponseType(typeof(AttachmentDto), StatusCodes.Status200OK)]
@@ -100,6 +101,7 @@ public sealed class AttachmentsController(IAttachmentService attachmentService) 
     }
 
     /// <summary>Deletes an attachment and its file.</summary>
+    /// <remarks>Removes the attachment's metadata and its stored file.</remarks>
     /// <param name="id">Attachment identifier.</param>
     [HttpDelete("attachments/{id:guid}", Name = "DeleteAttachment")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

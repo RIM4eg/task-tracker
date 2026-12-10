@@ -14,6 +14,10 @@ public sealed class UsersController(IUserService userService) : ControllerBase
     private readonly IUserService _userService = userService;
 
     /// <summary>Creates a user.</summary>
+    /// <remarks>
+    /// The display name is trimmed and the email is stored in lower case. Emails are unique regardless of letter case:
+    /// creating a second user with the same email returns 409.
+    /// </remarks>
     /// <param name="creationModel">Values for the new user.</param>
     [HttpPost(Name = "CreateUser")]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status201Created)]

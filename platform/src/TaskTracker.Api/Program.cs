@@ -20,7 +20,11 @@ builder.Services.AddControllers()
 builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecurityDocumentTransformer>());
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<ApiInfoDocumentTransformer>();
+    options.AddDocumentTransformer<BearerSecurityDocumentTransformer>();
+});
 var databaseConnectionString = builder.Configuration.GetConnectionString("Database");
 var s3Options = builder.Configuration.GetSection("S3").Get<S3Options>() ?? throw new InvalidOperationException("S3 configuration is missing.");
 builder.Services.AddDatabaseInfrastructure(databaseConnectionString);

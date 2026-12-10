@@ -22,6 +22,10 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     }
 
     /// <summary>Gets a project by ID.</summary>
+    /// <remarks>
+    /// Returns the project's name and description. List its members with <c>GET /api/projects/{id}/users</c> and its tasks
+    /// with <c>GET /api/projects/{projectId}/tasks</c>.
+    /// </remarks>
     /// <param name="id">Project identifier.</param>
     [HttpGet("{id:guid}", Name = "GetProjectById")]
     [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status200OK)]
@@ -64,6 +68,10 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     }
 
     /// <summary>Deletes a project.</summary>
+    /// <remarks>
+    /// Also deletes the project's tasks with their comments and attachments, including the stored files, and its
+    /// memberships. Users themselves are kept.
+    /// </remarks>
     /// <param name="id">Project identifier.</param>
     [HttpDelete("{id:guid}", Name = "DeleteProject")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -102,6 +110,7 @@ public sealed class ProjectsController(IProjectService projectService) : Control
     }
 
     /// <summary>Removes a user from a project.</summary>
+    /// <remarks>The user's tasks in this project become unassigned. The user account is kept.</remarks>
     /// <param name="id">Project identifier.</param>
     /// <param name="userId">Identifier of the user to remove.</param>
     /// <response code="204">The user was removed from the project.</response>

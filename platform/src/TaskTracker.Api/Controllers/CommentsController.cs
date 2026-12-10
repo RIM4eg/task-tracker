@@ -46,6 +46,7 @@ public sealed class CommentsController(ICommentService commentService) : Control
     }
 
     /// <summary>Gets a comment by ID.</summary>
+    /// <remarks>Returns the comment's text, its author and the task it belongs to.</remarks>
     /// <param name="id">Comment identifier.</param>
     [HttpGet("comments/{id:guid}", Name = "GetCommentById")]
     [ProducesResponseType(typeof(CommentDto), StatusCodes.Status200OK)]
@@ -57,6 +58,7 @@ public sealed class CommentsController(ICommentService commentService) : Control
     }
 
     /// <summary>Deletes a comment.</summary>
+    /// <remarks>Comments cannot be edited; to change one, delete it and add a new comment.</remarks>
     /// <param name="id">Comment identifier.</param>
     [HttpDelete("comments/{id:guid}", Name = "DeleteComment")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
