@@ -18,9 +18,4 @@ npm run generate
 
 Set `TASK_TRACKER_OPENAPI` to another spec path or URL to generate from it instead.
 
-Run `npm run typecheck` and `npm run build` to verify the SPA. To build and run the Nginx image, use a Docker network where the backend is reachable as `platform:5000`:
-
-```sh
-docker build -t task-tracker-spa .
-docker run --rm --network <backend-network> -p 127.0.0.1:8080:8080 task-tracker-spa
-```
+Run `npm run typecheck` and `npm run build` to verify the SPA. The production image builds the SPA and serves it with Nginx, which forwards `/api/` requests to the backend as `platform:5000` and accepts uploads up to the API's 25 MB limit. The root `docker compose up` runs it at <http://localhost:8080>, the same port as the dev server, so only one of them can run at a time.
