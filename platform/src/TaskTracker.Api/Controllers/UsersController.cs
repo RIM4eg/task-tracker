@@ -8,6 +8,7 @@ namespace TaskTracker.Api.Controllers;
 /// <param name="userService">Application service used to create and retrieve users.</param>
 [ApiController]
 [Route("api/users")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized, "application/problem+json")]
 public sealed class UsersController(IUserService userService) : ControllerBase
 {
     private readonly IUserService _userService = userService;

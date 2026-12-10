@@ -7,6 +7,7 @@ namespace TaskTracker.Api.Controllers;
 /// <param name="attachmentService">Application service used to store and read attachments.</param>
 [ApiController]
 [Route("api")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized, "application/problem+json")]
 public sealed class AttachmentsController(IAttachmentService attachmentService) : ControllerBase
 {
     private const long MaxFileBytes = 25 * 1024 * 1024;
