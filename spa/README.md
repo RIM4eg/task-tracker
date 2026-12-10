@@ -7,9 +7,16 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. The SPA sends same-origin `/api/` requests and Vite forwards them to the backend on `localhost:5000`. Start the backend using the instructions in the root README. The bootstrap API currently exposes only liveness, so the board reports a loading error until the project endpoints are implemented.
+Open <http://localhost:8080>; the dev server always uses port 8080 and fails to start if the port is taken. The SPA sends same-origin `/api/` requests and Vite forwards them to the backend on `localhost:5000`. Start the backend using the instructions in the root README. The SPA covers the endpoints the backend implements: projects (list, create, edit, delete), each project's task board (create, edit, delete, assign, change status), the users in each project (add, remove), and users (list, create, and the projects each one works in).
 
-`npm run generate` regenerates the typed client, TanStack Query hooks, and schemas. The default input is `openapi.preview.json`, a provisional API contract. Set `TASK_TRACKER_OPENAPI` to the published backend spec path or URL to regenerate against it, then reconcile any path or schema changes with the SPA.
+`npm run generate` regenerates the typed client, TanStack Query hooks, and schemas from `openapi.json`, a copy of the backend's OpenAPI document. After changing the API, refresh the copy from the running backend and regenerate:
+
+```sh
+curl -o openapi.json http://localhost:5000/openapi/v1.json
+npm run generate
+```
+
+Set `TASK_TRACKER_OPENAPI` to another spec path or URL to generate from it instead.
 
 Run `npm run typecheck` and `npm run build` to verify the SPA. To build and run the Nginx image, use a Docker network where the backend is reachable as `platform:5000`:
 

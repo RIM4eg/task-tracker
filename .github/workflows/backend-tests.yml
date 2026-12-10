@@ -1,0 +1,23 @@
+name: Backend tests
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.404
+      - name: Build and test
+        run: dotnet test platform/TaskTracker.slnx --configuration Release
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet

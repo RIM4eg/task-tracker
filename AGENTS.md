@@ -3,9 +3,9 @@
 ## Git Workflow
 
 - `master` is the stable, release-ready branch.
-- `dev` is the integration branch.
-- Never commit directly to `master` or `dev`.
-- Create a separate branch from `dev` for each feature, fix, or refactoring.
+- `develop` is the integration branch.
+- Never commit directly to `master` or `develop`.
+- Create a separate branch from `develop` for each feature, fix, or refactoring.
 - Use branch naming conventions:
   - `feature/<description>`
   - `fix/<description>`
@@ -19,14 +19,14 @@
 - Do not create temporary, WIP, formatting-only, or follow-up commits for the same feature.
 - Use descriptive Conventional Commit messages.
 - Use `git push --force-with-lease` when updating an already published feature commit.
-- Never rewrite the history of `master` or `dev`.
+- Never rewrite the history of `master` or `develop`.
 - Never use `git push --force`.
 
 ## Integration Policy
 
-- Merge feature branches into `dev` through pull requests.
+- Merge feature branches into `develop` through pull requests.
 - Preserve a linear commit history using squash merging or fast-forward merging.
-- Merge `dev` into `master` only when preparing a stable release.
+- Merge `develop` into `master` only when preparing a stable release.
 - Do not merge pull requests or delete branches without explicit user approval.
 
 ## Development Rules

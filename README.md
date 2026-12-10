@@ -1,37 +1,84 @@
 # Engineering Task Tracker
 
-## Backend bootstrap
+## Run locally
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) at the version pinned in `global.json`. From the repository root, run:
+From the repository root:
 
-```bash
-dotnet build platform/TaskTracker.slnx
-dotnet run --project platform/src/TaskTracker.Api --no-build --launch-profile TaskTracker.Api
+```sh
+docker compose up --build
 ```
 
-`GET http://localhost:5000/health/live` returns HTTP 200 when the API process is serving HTTP. It checks process liveness only.
+## Tests
 
-Open [Swagger UI](http://localhost:5000/swagger) to explore the API or [OpenAPI JSON](http://localhost:5000/openapi/v1.json) to see the generated contract. The current document describes the liveness endpoint.
+Run all backend tests from the repository root:
 
-## Debug in VS Code
+```sh
+dotnet test platform/TaskTracker.slnx
+```
 
-Open the repository root with the Microsoft C# extension installed. Run `npm ci` in `spa/` once before starting the frontend.
+Integration tests use Testcontainers and require Docker.
 
-In **Run and Debug**, select **Backend + Frontend** and press F5. The backend listens on `http://localhost:5000`. Once Vite is ready, open `http://localhost:5173` in your browser. Select **Backend (.NET)** or **Frontend (Vite)** to start either process separately.
+The API is available at <http://localhost:5000>. Explore the API in [Swagger UI](http://localhost:5000/swagger) or view the generated [OpenAPI JSON](http://localhost:5000/openapi/v1.json). PostgreSQL and S3Mock are also available on localhost at ports `5432` and `9090`, matching `appsettings.json` so the API can run directly from an IDE.
 
-## Project dependencies
+The API reads defaults from `platform/src/TaskTracker.Api/appsettings.json`. Compose overrides the database and S3 endpoints through environment variables.
 
-- **Domain** has no project references.
-- **Application** references Domain and will define use-case and infrastructure contracts.
-- **Infrastructure** references Application and Domain and will implement persistence and file storage.
-- **API** references Application for HTTP-facing use cases and Infrastructure for dependency injection at startup.
+To debug the API from an IDE or run it with `dotnet` on the host, start only its dependencies first:
 
-The API registers controllers and standard Problem Details responses. ASP.NET Core generates the OpenAPI document at runtime from endpoint metadata, and Swagger UI displays it.
+```sh
+docker compose up -d postgres s3mock
+dotnet run --project platform/src/TaskTracker.Api
+```
 
-## Implementation sequence
+The Compose ports are bound to localhost and match the API's local settings.
 
-Each dependent feature starts from `dev` after its prerequisites have been integrated through approved pull requests. Finalize the OpenAPI contract before generating the SPA client. Verify the backend and infrastructure with a platform-only devbox first, then add the SPA service when its image can be built.
+Versioned SQL migrations in `platform/src/TaskTracker.Infrastructure/Database/Migrations/` are applied by the API at startup. Use UTC timestamps in Evolve's version segments, for example `V2026_12_09_143015__Create_projects.sql` (`VYYYY_MM_DD_HHmmss__Description.sql`).
+
+`docker compose up` also runs a one-shot `seed` container after the API is healthy. If the `users` table is empty, it loads sample users, projects, memberships, tasks and comments from `platform/fixtures/seed.sql`; otherwise it does nothing. The API itself never seeds data. When the API runs from an IDE, seed the database after the API has applied the migrations:
+
+```sh
+docker compose run --rm --no-deps seed
+```
+
+## Build
+
+With the .NET SDK version from `global.json` installed, run from the repository root:
+
+```sh
+dotnet build platform/TaskTracker.slnx
+```
+
+## Architecture
+
+The backend in `platform/src` follows Clean Architecture. Dependencies point inward:
+
+| Project | Contains | Depends on |
+| --- | --- | --- |
+| `TaskTracker.Domain` | Entities and enums | — |
+| `TaskTracker.Application` | Services, DTOs, request models, Mapperly mappers, and the repository and file storage interfaces | Domain |
+| `TaskTracker.Infrastructure` | EF Core `DbContext` and repositories, Evolve migrations, S3 file storage | Application, Domain |
+| `TaskTracker.Api` | Controllers, error handling, OpenAPI, and dependency registration | Application, Infrastructure |
+
+Services implement the application rules behind interfaces, so controllers only translate HTTP. Unit tests run the services against in-memory fakes; integration tests run the API and repositories against PostgreSQL and S3Mock in Testcontainers and check results with plain SQL.
+
+### Data
+
+- PostgreSQL is accessed through EF Core, but the schema is owned by versioned SQL migrations applied by Evolve at startup. Tables carry explicit keys, foreign keys, indexes, and CHECK constraints such as non-blank names and positive file sizes.
+- A task's assignee must work in the task's project. A composite foreign key from `tasks (project_id, assignee_id)` to `project_members (project_id, user_id)` enforces this in the database; removing a member from a project unassigns their tasks there.
+- Projects, tasks, comments, and attachments use UUIDv7 identifiers generated by the application. They are time-ordered, which keeps index inserts sequential and lets comments and attachments be listed in creation order by ID. Users use random UUIDs.
+- Enums are stored as text with a CHECK constraint listing the allowed values, and the API sends them as strings.
+
+### Attachments
+
+- File contents live in S3-compatible storage (S3Mock locally) under the attachment's ID; PostgreSQL stores the metadata: original file name, media type, size, and an `is_uploaded` flag. Files are up to 25 MB and are streamed through the API in both directions.
+- An upload first saves the row with `is_uploaded = false`, then stores the file, then marks the row uploaded. If a step fails, the file and row are removed again; a failed cleanup is logged and leaves only a hidden row. Clients only ever see uploaded attachments.
+- Deleting a project goes through the services: the task service deletes the project's tasks, and the attachment service first deletes their attachment rows and files. Comments and memberships are removed by database cascades.
+
+### API
+
+- Errors are problem details (`application/problem+json`). Invalid requests return `400` with the failing fields, missing resources `404`, and conflicts such as a duplicate email or an assignee outside the project `409`.
+- Validation rules: user display names up to 120 characters and valid, unique emails up to 320 characters (compared case-insensitively); project names up to 200 and descriptions up to 2000 characters; task titles up to 200 and descriptions up to 4000 characters; comments up to 4000 characters; attachment file names up to 255 characters and files from 1 byte to 25 MB. Required text cannot be blank.
+- The OpenAPI document declares JWT Bearer authentication, but the API does not validate tokens yet.
 
 ## Frontend
 
-See [SPA setup](spa/README.md) for the React board, backend connection, and API client generation.
+See [spa/README.md](spa/README.md).
