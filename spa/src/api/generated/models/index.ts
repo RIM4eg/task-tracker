@@ -5,17 +5,21 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './attachmentDto';
 export * from './commentDto';
 export * from './createCommentModel';
 export * from './createProjectModel';
 export * from './createTaskModel';
 export * from './createUserModel';
+export * from './iFormFile';
 export * from './problemDetails';
 export * from './projectDto';
 export * from './projectTaskStatus';
+export * from './stream';
 export * from './taskDto';
 export * from './updateProjectModel';
 export * from './updateTaskModel';
+export * from './uploadTaskAttachmentBody';
 export * from './userDto';
 export * from './validationProblemDetails';
 export * from './validationProblemDetailsErrors';

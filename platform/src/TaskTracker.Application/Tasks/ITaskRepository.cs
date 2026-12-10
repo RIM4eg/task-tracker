@@ -13,4 +13,6 @@ public interface ITaskRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default);
 }

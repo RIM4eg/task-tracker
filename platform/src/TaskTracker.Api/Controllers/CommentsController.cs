@@ -12,7 +12,6 @@ public sealed class CommentsController(ICommentService commentService) : Control
     /// <summary>Lists comments on a task.</summary>
     /// <remarks>Returns the task's comments, oldest first.</remarks>
     /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpGet("tasks/{taskId:guid}/comments", Name = "ListTaskComments")]
     [ProducesResponseType(typeof(IReadOnlyList<CommentDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
@@ -28,7 +27,6 @@ public sealed class CommentsController(ICommentService commentService) : Control
     /// <remarks>Returns the created comment and its URL in the <c>Location</c> header.</remarks>
     /// <param name="taskId">Task identifier.</param>
     /// <param name="model">Author and text of the comment.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <response code="201">The comment was added.</response>
     /// <response code="400">The request body is invalid.</response>
     /// <response code="404">The task or the author does not exist.</response>
@@ -48,7 +46,6 @@ public sealed class CommentsController(ICommentService commentService) : Control
 
     /// <summary>Gets a comment by ID.</summary>
     /// <param name="id">Comment identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpGet("comments/{id:guid}", Name = "GetCommentById")]
     [ProducesResponseType(typeof(CommentDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
@@ -60,7 +57,6 @@ public sealed class CommentsController(ICommentService commentService) : Control
 
     /// <summary>Deletes a comment.</summary>
     /// <param name="id">Comment identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpDelete("comments/{id:guid}", Name = "DeleteComment")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]

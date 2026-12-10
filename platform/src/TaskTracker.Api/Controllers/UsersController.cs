@@ -13,6 +13,7 @@ public sealed class UsersController(IUserService userService) : ControllerBase
     private readonly IUserService _userService = userService;
 
     /// <summary>Creates a user.</summary>
+    /// <param name="creationModel">Values for the new user.</param>
     [HttpPost(Name = "CreateUser")]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -52,7 +53,6 @@ public sealed class UsersController(IUserService userService) : ControllerBase
     /// <summary>Lists projects of a user.</summary>
     /// <remarks>Returns the projects the user works in, ordered by name.</remarks>
     /// <param name="id">User identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpGet("{id:guid}/projects", Name = "ListUserProjects")]
     [ProducesResponseType(typeof(IReadOnlyList<ProjectDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]

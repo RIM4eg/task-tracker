@@ -1,5 +1,6 @@
 using TaskTracker.Application.Exceptions;
 using TaskTracker.Application.Projects;
+using TaskTracker.Application.Tasks;
 using TaskTracker.Application.Users;
 using TaskTracker.Domain.Projects;
 using TaskTracker.Domain.Users;
@@ -80,22 +81,21 @@ public sealed class ProjectServiceTests
     }
 
     [Fact]
-    public async Task DeleteRemovesExistingProject()
+    public async Task DeleteRemovesExistingProjectAndItsTasks()
     {
         var project = CreateProject("Bridge");
         var repository = new InMemoryProjectRepository([project]);
-        var service = CreateService(repository);
+        var tasks = new TaskCleanupSpy();
 
-        Assert.True(await service.DeleteAsync(project.Id));
+        Assert.True(await CreateService(repository, tasks).DeleteAsync(project.Id));
         Assert.Empty(repository.Projects);
+        Assert.Equal([project.Id], tasks.CleanedProjectIds);
     }
 
     [Fact]
     public async Task DeleteReturnsFalseWhenProjectDoesNotExist()
     {
-        var service = CreateService();
-
-        Assert.False(await service.DeleteAsync(Guid.NewGuid()));
+        Assert.False(await CreateService(new InMemoryProjectRepository([])).DeleteAsync(Guid.NewGuid()));
     }
 
     [Fact]
@@ -165,8 +165,8 @@ public sealed class ProjectServiceTests
     private static ProjectService CreateService(IEnumerable<Project>? projects = null) =>
         CreateService(new InMemoryProjectRepository(projects ?? []));
 
-    private static ProjectService CreateService(InMemoryProjectRepository repository) =>
-        new(repository, new UserLookup(repository.Users), new ProjectMapper(), new UserMapper());
+    private static ProjectService CreateService(InMemoryProjectRepository repository, ITaskService? tasks = null) =>
+        new(repository, new UserLookup(repository.Users), tasks ?? new TaskCleanupSpy(), new ProjectMapper(), new UserMapper());
 
     private static User CreateUser(string displayName) => new()
     {
@@ -212,6 +212,26 @@ public sealed class ProjectServiceTests
 
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Projects.RemoveAll(project => project.Id == id) > 0);
+    }
+
+    private sealed class TaskCleanupSpy : ITaskService
+    {
+        public List<Guid> CleanedProjectIds { get; } = [];
+
+        public Task DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+        {
+            CleanedProjectIds.Add(projectId);
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<TaskDto>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+        public Task<TaskDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<TaskDto> CreateAsync(Guid projectId, CreateTaskModel model, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+        public Task<TaskDto?> UpdateAsync(Guid id, UpdateTaskModel model, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+        public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     private sealed class UserLookup(IReadOnlyList<User> users) : IUserRepository

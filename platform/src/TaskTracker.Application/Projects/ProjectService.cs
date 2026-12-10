@@ -1,4 +1,5 @@
 using TaskTracker.Application.Exceptions;
+using TaskTracker.Application.Tasks;
 using TaskTracker.Application.Users;
 using TaskTracker.Domain.Projects;
 
@@ -7,6 +8,7 @@ namespace TaskTracker.Application.Projects;
 public sealed class ProjectService(
     IProjectRepository repository,
     IUserRepository userRepository,
+    ITaskService taskService,
     ProjectMapper mapper,
     UserMapper userMapper) : IProjectService
 {
@@ -47,8 +49,11 @@ public sealed class ProjectService(
         return mapper.ToDto(project);
     }
 
-    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
-        repository.DeleteAsync(id, cancellationToken);
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        await taskService.DeleteByProjectAsync(id, cancellationToken);
+        return await repository.DeleteAsync(id, cancellationToken);
+    }
 
     public async Task<IReadOnlyList<UserDto>> ListUsersAsync(Guid projectId, CancellationToken cancellationToken = default)
     {

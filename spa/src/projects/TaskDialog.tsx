@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCreateTask, useDeleteTask, useUpdateTask } from '../api/generated/tracker';
 import { ProjectTaskStatus, type TaskDto, type UserDto } from '../api/generated/models';
 import { errorMessage } from '../api/errors';
+import { TaskAttachments } from './TaskAttachments';
 import { TaskComments } from './TaskComments';
 import { taskStatuses } from './taskStatus';
 
@@ -102,6 +103,8 @@ export function TaskDialog({ projectId, members, task, onClose }: TaskDialogProp
             </TextField>
             {task && (
               <>
+                <Divider />
+                <TaskAttachments taskId={task.id} />
                 <Divider />
                 <TaskComments taskId={task.id} members={members} />
               </>

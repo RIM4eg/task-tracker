@@ -12,7 +12,6 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
     /// <summary>Lists tasks in a project.</summary>
     /// <remarks>Returns the project's tasks ordered by deadline (tasks without one last), then by title.</remarks>
     /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpGet("projects/{projectId:guid}/tasks", Name = "ListProjectTasks")]
     [ProducesResponseType(typeof(IReadOnlyList<TaskDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
@@ -28,7 +27,6 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
     /// <remarks>Returns the created task and its URL in the <c>Location</c> header.</remarks>
     /// <param name="projectId">Project identifier.</param>
     /// <param name="model">Values for the new task.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <response code="201">The task was created.</response>
     /// <response code="400">The request body is invalid.</response>
     /// <response code="404">The project does not exist.</response>
@@ -50,7 +48,6 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
 
     /// <summary>Gets a task by ID.</summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpGet("tasks/{id:guid}", Name = "GetTaskById")]
     [ProducesResponseType(typeof(TaskDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
@@ -67,7 +64,6 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
     /// </remarks>
     /// <param name="id">Task identifier.</param>
     /// <param name="model">Replacement values for the task.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <response code="200">The task was updated.</response>
     /// <response code="400">The request body is invalid.</response>
     /// <response code="404">The task does not exist.</response>
@@ -86,7 +82,6 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
 
     /// <summary>Deletes a task.</summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     [HttpDelete("tasks/{id:guid}", Name = "DeleteTask")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
