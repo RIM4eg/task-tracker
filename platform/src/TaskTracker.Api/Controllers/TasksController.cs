@@ -48,6 +48,7 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
     }
 
     /// <summary>Gets a task by ID.</summary>
+    /// <remarks>Returns the task's title, description, status, assignee and deadline.</remarks>
     /// <param name="id">Task identifier.</param>
     [HttpGet("tasks/{id:guid}", Name = "GetTaskById")]
     [ProducesResponseType(typeof(TaskDto), StatusCodes.Status200OK)]
@@ -82,6 +83,7 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
     }
 
     /// <summary>Deletes a task.</summary>
+    /// <remarks>Also deletes the task's comments and attachments, including the stored files.</remarks>
     /// <param name="id">Task identifier.</param>
     [HttpDelete("tasks/{id:guid}", Name = "DeleteTask")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -1,7 +1,8 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "TaskTracker.Api | v1",
+    "title": "Engineering Task Tracker API",
+    "description": "Backend for a small engineering task tracker. Users work in projects; projects contain tasks with a status,\nan assignee and a deadline; tasks have comments and file attachments.\n\n## Connecting\n\n- All endpoints live under `/api` on the server listed below (`http://localhost:5000` when running locally).\n- Send `Authorization: Bearer <JWT>` with every `/api` request. The contract declares authentication, but this\n  version of the API does not validate tokens yet.\n- Requests and responses use JSON (`application/json`), except file upload and download.\n\n## Errors\n\nErrors are problem details (RFC 9457, `application/problem+json`) with `status`, `title` and `detail`.\n\n- `400` — validation failed; `errors` maps each invalid field to its messages.\n- `404` — a resource in the URL does not exist.\n- `409` — the request conflicts with existing data, such as a duplicate email or an assignee who does not\n  work in the task's project.\n\n## Data formats\n\n- IDs are UUIDs.\n- Dates such as `deadline` are `YYYY-MM-DD`, without a time.\n- Enums are strings; for example, a task `status` is `Todo`, `InProgress` or `Done`.\n- Lists are returned in full, without pagination.\n- Upload a file with `POST /api/tasks/{taskId}/attachments` as `multipart/form-data` with one part named\n  `file`, up to 25 MB. Download it with `GET /api/attachments/{id}/content`.",
     "version": "1.0.0"
   },
   "servers": [
@@ -202,6 +203,7 @@
           "Attachments"
         ],
         "summary": "Gets attachment metadata by ID.",
+        "description": "Returns the file's name, media type and size. Download the file itself from `GET /api/attachments/{id}/content`.",
         "operationId": "GetAttachmentById",
         "parameters": [
           {
@@ -268,6 +270,7 @@
           "Attachments"
         ],
         "summary": "Deletes an attachment and its file.",
+        "description": "Removes the attachment's metadata and its stored file.",
         "operationId": "DeleteAttachment",
         "parameters": [
           {
@@ -549,6 +552,7 @@
           "Comments"
         ],
         "summary": "Gets a comment by ID.",
+        "description": "Returns the comment's text, its author and the task it belongs to.",
         "operationId": "GetCommentById",
         "parameters": [
           {
@@ -615,6 +619,7 @@
           "Comments"
         ],
         "summary": "Deletes a comment.",
+        "description": "Comments cannot be edited; to change one, delete it and add a new comment.",
         "operationId": "DeleteComment",
         "parameters": [
           {
@@ -793,6 +798,7 @@
           "Projects"
         ],
         "summary": "Gets a project by ID.",
+        "description": "Returns the project's name and description. List its members with `GET /api/projects/{id}/users` and its tasks\r\nwith `GET /api/projects/{projectId}/tasks`.",
         "operationId": "GetProjectById",
         "parameters": [
           {
@@ -952,6 +958,7 @@
           "Projects"
         ],
         "summary": "Deletes a project.",
+        "description": "Also deletes the project's tasks with their comments and attachments, including the stored files, and its\r\nmemberships. Users themselves are kept.",
         "operationId": "DeleteProject",
         "parameters": [
           {
@@ -1141,6 +1148,7 @@
           "Projects"
         ],
         "summary": "Removes a user from a project.",
+        "description": "The user's tasks in this project become unassigned. The user account is kept.",
         "operationId": "RemoveProjectUser",
         "parameters": [
           {
@@ -1383,6 +1391,7 @@
           "Tasks"
         ],
         "summary": "Gets a task by ID.",
+        "description": "Returns the task's title, description, status, assignee and deadline.",
         "operationId": "GetTaskById",
         "parameters": [
           {
@@ -1552,6 +1561,7 @@
           "Tasks"
         ],
         "summary": "Deletes a task.",
+        "description": "Also deletes the task's comments and attachments, including the stored files.",
         "operationId": "DeleteTask",
         "parameters": [
           {
@@ -1603,6 +1613,7 @@
           "Users"
         ],
         "summary": "Creates a user.",
+        "description": "The display name is trimmed and the email is stored in lower case. Emails are unique regardless of letter case:\r\ncreating a second user with the same email returns 409.",
         "operationId": "CreateUser",
         "requestBody": {
           "description": "Values for the new user.",
